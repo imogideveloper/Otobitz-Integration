@@ -1,182 +1,216 @@
 // Copyright (c) 2026, Otoexpert and contributors
 // For license information, please see license.txt
 
-// A "Cabang: <kode>" dropdown in the real Desk navbar (not the
-// OtoBitz-Integration-workspace-only horizontal nav otobitz_navbar.js
-// builds) - visible app-wide so it's useful while browsing Sales Order
-// lists, reports, dashboards, anywhere, not just this one workspace's own
-// landing page. Lets the current user switch which of their own assigned
-// Branches (the "Cabang yang Ditugaskan" User Permission rows managed from
-// the User form) is their default - see
-// otobitz_integration.user_branch_access.set_my_default_branch()'s
-// docstring for exactly what "default" changes (pre-fills new documents'
-// Branch field; does not retroactively filter already-open list views).
+// The branch a user works in, as the auto_trust site's (port of auto_trust's branch_switcher.js, 90159ab; user
+// 2026-12-01: "samain branchnya yang local dengan autotrust"): "Cabang: <branch>" always at the top right, at the
+// right edge of every page's header (list, form, report...), on the desk's home in its top bar before the
+// notifications. A user of several branches picks one (or "Semua Cabang") from a menu of switches; a user of one
+// branch sees theirs, no menu; a user of none, nothing.
 //
-// Hidden entirely for a user with 0 or 1 assigned Branch - nothing to
-// switch between.
-//
-// This Desk build's navbar is NOT the classic Bootstrap <ul class="navbar-
-// right"><li>...</li></ul> structure frappe/public/js/frappe/ui/toolbar/
-// toolbar.js's own add_icon_link() targets (confirmed dead/stale code path
-// for this UI - that class doesn't exist anywhere in the rendered DOM
-// here). The actual structure, confirmed live via DevTools inspection:
-//
-//   <header class="desktop-navbar ...">
-//     <div class="navbar-home">...</div>
-//     <div class="desktop-search-wrapper ...">...</div>
-//     <div class="flex" style="gap:16px;...">          <- no class/id of its own
-//       <button class="... desktop-cloud-settings ...">...</button>
-//       <div class="desktop-notifications">             <- stable anchor
-//         <div class="dropdown dropdown-notifications">...</div>
-//       </div>
-//       <div class="desktop-avatar">...</div>
-//     </div>
-//   </header>
-//
-// ".desktop-notifications" is the one stable, specific class in that run of
-// icons - anchoring to it (insert immediately before it, inside its own
-// flex parent) is what actually lands this between the search bar and the
-// bell, instead of relying on a class that was never there.
-//
-// Also confirmed live: this Desk build re-renders <header>'s contents on
-// every SPA route change (frappe.router "change"), same as
-// otobitz_navbar.js's own workspace-page nav has to defend against -
-// anything manually inserted here gets wiped the instant the user clicks
-// into any doctype, and only comes back on a full page reload unless this
-// re-checks and re-inserts itself on every route change too.
-(function () {
+// Otoexpert's data, not auto_trust's: a user's branches are their Branch User Permissions (the "Cabang yang
+// Ditugaskan" rows of the User form) and the one worked in is the row marked default (user_branch_access.py
+// get_my_branches / set_my_default_branch / clear_my_default_branch). That default is what Frappe pre-fills a new
+// document's Branch with. Picked, a transaction list (a submittable doctype with a Branch link) also opens filtered
+// on it, once per list, a filter the user can clear (as auto_trust). Styled in desk.css (.oto-branch-*).
+(() => {
 	if (!frappe.session || frappe.session.user === "Guest") return;
 
-	let cached_branches = null;
+	let ctx = null; // {active: Branch name or null, branches: [{up, name, code}]}
+	let loading = null;
 
-	// Every real Branch name here is OtoBitz's own "OTOXPERT <nama cabang>
-	// BY AUTO2000" (confirmed live across all 15 branches, e.g. "OTOXPERT
-	// CIATER BSD TANGERANG BY AUTO2000") - both the leading "OTOXPERT" and
-	// the trailing franchise-operator "BY AUTO2000" are redundant noise in
-	// a UI that's only ever switching between OtoXpert branches to begin
-	// with, so both are dropped for display, leaving just "CIATER BSD
-	// TANGERANG". Falls back to the untouched (or partially touched) name
-	// for the 2 rows that don't match that shape - Head Office's "HO
-	// OTOXPERT AUTO2000" (no leading "OTOXPERT", no " BY " to split on)
-	// and the "ALL" row (neither) - since each replace/split simply finds
-	// nothing to act on and leaves the rest of the string as-is.
-	function short_branch_name(name) {
-		return (name || "")
+	// "OTOXPERT CIATER BSD TANGERANG BY AUTO2000" -> "CIATER BSD TANGERANG" (OtoBitz's own branch names: the
+	// leading "OTOXPERT" and the franchise's "BY AUTO2000" are the same on every branch); other names as they are
+	const short = (name) =>
+		(name || "")
 			.split(" BY ")[0]
 			.replace(/^OTOXPERT\s+/i, "")
 			.trim();
+	const esc = (s) => frappe.utils.escape_html(s || "");
+
+	function load() {
+		loading ||= frappe
+			.xcall("otobitz_integration.otobitz_integration.user_branch_access.get_my_branches")
+			.then((rows) => {
+				rows = rows || [];
+				const active = rows.find((r) => r.is_default);
+				ctx = {
+					active: active ? active.branch : null,
+					// (the code in its own column, unless the name already starts with it: "003 MEDAN RING")
+					branches: rows.map((r) => ({
+						up: r.name,
+						name: r.branch,
+						code: r.code && r.code !== r.branch && !short(r.branch).startsWith(r.code) ? r.code : "",
+					})),
+				};
+				return ctx;
+			})
+			.catch(() => (ctx = { active: null, branches: [] }));
+		return loading;
 	}
 
-	function ensure_present() {
-		if (document.getElementById("otobitz-branch-switcher")) return;
-		const anchor = document.querySelector(".desktop-notifications");
-		if (!anchor || !anchor.parentElement) return;
+	const shown = () => ctx && ctx.branches.length > 0;
+	const can_pick = () => ctx.branches.length > 1;
 
-		if (cached_branches) {
-			if (cached_branches.length >= 2) render(cached_branches);
+	function current() {
+		const b = ctx.branches.find((x) => x.name === ctx.active);
+		return b ? short(b.name) : __("Semua Cabang");
+	}
+
+	function make_chip(text) {
+		const chip = document.createElement("button");
+		chip.className = "btn-reset oto-branch-chip";
+		chip.title = __("Cabang yang sedang dikerjakan");
+		chip.innerHTML = `${frappe.utils.icon("map-pin", "sm")}<span class="oto-branch-chip-label">${esc(text)}</span>${
+			can_pick() ? frappe.utils.icon("chevron-down", "xs") : ""
+		}`;
+		if (can_pick()) chip.addEventListener("click", (e) => toggle_menu(e, chip));
+		return chip;
+	}
+
+	function place(host, before) {
+		const text = __("Cabang: {0}", [current()]);
+		let chip = host.querySelector(":scope > .oto-branch-chip");
+		if (chip) {
+			const label = chip.querySelector(".oto-branch-chip-label");
+			if (label.textContent !== text) label.textContent = text;
 			return;
 		}
-		frappe.call({
-			method: "otobitz_integration.otobitz_integration.user_branch_access.get_my_branches",
-			callback(r) {
-				cached_branches = r.message || [];
-				if (cached_branches.length < 2) return; // nothing to switch between
-				render(cached_branches);
-			},
+		chip = make_chip(text);
+		before ? host.insertBefore(chip, before) : host.appendChild(chip);
+	}
+
+	// every page's header (list, form, report, workspace...): last in its actions, so at the page's right edge
+	// whatever buttons the page has (the same place on every page)
+	function render() {
+		document.querySelectorAll(".page-head .page-actions").forEach((actions) => {
+			place(actions, null);
+			const chip = actions.querySelector(":scope > .oto-branch-chip");
+			if (chip !== actions.lastElementChild) actions.appendChild(chip);
 		});
 	}
 
-	function render(branches) {
-		if (document.getElementById("otobitz-branch-switcher")) return;
-		const anchor = document.querySelector(".desktop-notifications");
-		if (!anchor || !anchor.parentElement) return;
+	// the desk's home (its app icons) has no page header: in its top bar, before the notifications
+	function render_navbar() {
+		const bell = document.querySelector("header.desktop-navbar .desktop-notifications");
+		if (bell) place(bell.parentElement, bell);
+	}
 
-		if (!document.getElementById("otobitz-branch-switcher-style")) {
-			const style = document.createElement("style");
-			style.id = "otobitz-branch-switcher-style";
-			style.textContent = `
-#otobitz-branch-switcher{position:relative;display:flex;align-items:center}
-#otobitz-branch-switcher .branch-switcher-toggle{display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;font-size:13px;padding:6px 8px;border-radius:6px}
-#otobitz-branch-switcher .branch-switcher-toggle:hover{background:var(--control-bg)}
-#otobitz-branch-switcher .branch-switcher-toggle svg{width:14px;height:14px}
-#otobitz-branch-switcher .dropdown-menu{min-width:240px}
-#otobitz-branch-switcher .dropdown-item.active-branch{font-weight:600;color:var(--text-on-light-blue, #1a73e8)}
-
-/* .desktop-search-wrapper (desktop.css) is "flex:1" capped at
- * "max-width:300px" (.search-bar in navbar.scss) inside a
- * "justify-content:space-between" row of 3 items (logo, search, icons).
- * Once the search box hits its 300px cap, the leftover grow space isn't
- * redistributed INTO it - space-between instead splits that leftover as
- * two equal GAPS around it, so its position depends on how wide the
- * other two items are. Showing the full branch name here (longer than
- * the old bare code) widened the icons group, which - with the logo on
- * the other side staying the same width - shrank both gaps unevenly
- * and dragged the search box left. Taking it out of that flex
- * computation entirely and centering it on the navbar itself (fixed
- * point, independent of sibling widths) is what actually keeps it
- * centered no matter how long a branch name this switcher ever shows. */
-.desktop-search-wrapper{position:absolute!important;left:50%!important;top:50%;transform:translate(-50%, -50%);flex:none!important;width:300px}
-`;
-			document.head.appendChild(style);
-		}
-
-		const current = branches.find((b) => b.is_default) || branches[0];
-
-		// Same class list the real notification-bell button right next to
-		// this uses (btn-reset nav-link text-muted ...) so this blends
-		// into the native navbar styling instead of looking foreign - just
-		// one icon for the dropdown caret, not two, and the short branch
-		// name (see short_branch_name() above) instead of either the raw
-		// code or the full "... BY AUTO2000" name, in both the collapsed
-		// toggle and the open dropdown's own list.
-		const $el = $(`
-			<div class="dropdown" id="otobitz-branch-switcher" title="${__("Cabang")}: ${frappe.utils.escape_html(short_branch_name(current.branch))}">
-				<button class="btn-reset nav-link text-muted branch-switcher-toggle dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-					${frappe.utils.icon("branch", "xs")}
-					<span>${frappe.utils.escape_html(short_branch_name(current.branch))}</span>
-				</button>
-				<div class="dropdown-menu dropdown-menu-right" role="menu">
-					${branches
-						.map(
-							(b) => `
-						<a class="dropdown-item ${b.name === current.name ? "active-branch" : ""}" href="#" data-up-name="${frappe.utils.escape_html(b.name)}">
-							${frappe.utils.escape_html(short_branch_name(b.branch))}
-						</a>`
-						)
-						.join("")}
-				</div>
-			</div>`);
-
-		anchor.parentElement.insertBefore($el.get(0), anchor);
-		// Bootstrap's dropdown plugin only ever gets wired up once, at the
-		// toolbar's own load time, for whatever ".dropdown-toggle"
-		// elements already exist then - this one doesn't exist yet when
-		// that runs, so it needs calling again for just this element.
-		$el.find(".dropdown-toggle").dropdown();
-
-		$el.find(".dropdown-item").on("click", function (e) {
-			e.preventDefault();
-			const up_name = $(this).data("up-name");
-			if (up_name === current.name) return;
-			frappe.call({
-				method: "otobitz_integration.otobitz_integration.user_branch_access.set_my_default_branch",
-				args: { user_permission_name: up_name },
-				callback() {
-					window.location.reload();
-				},
+	function toggle_menu(e, item) {
+		e.preventDefault();
+		e.stopPropagation();
+		const open = document.querySelector(".oto-branch-menu");
+		if (open) return open.remove();
+		const rows = [{ name: "", label: __("Semua Cabang"), code: "", up: "" }];
+		ctx.branches.forEach((b) => rows.push({ name: b.name, label: short(b.name), code: b.code, up: b.up }));
+		const menu = document.createElement("div");
+		menu.className = "oto-branch-menu";
+		// (each a switch: on for the branch worked in)
+		menu.innerHTML = rows
+			.map(
+				(r) => `<a class="oto-branch-option ${r.name === (ctx.active || "") ? "active" : ""}" data-branch="${esc(r.name)}" data-up="${esc(r.up)}">
+					<span class="oto-branch-code">${esc(r.code)}</span><span class="oto-branch-name">${esc(r.label)}</span>
+					<span class="oto-branch-switch" aria-hidden="true"></span></a>`
+			)
+			.join("");
+		const box = item.getBoundingClientRect();
+		const width = Math.max(box.width, 260);
+		// (kept inside the window: the chip sits near its right edge)
+		const left = Math.min(box.left, window.innerWidth - width - 8);
+		Object.assign(menu.style, { top: `${box.bottom + 4}px`, left: `${Math.max(8, left)}px`, minWidth: `${width}px` });
+		document.body.appendChild(menu);
+		menu.addEventListener("click", (ev) => {
+			const opt = ev.target.closest(".oto-branch-option");
+			if (!opt) return;
+			const branch = opt.dataset.branch || null;
+			menu.remove();
+			if (branch === (ctx.active || null)) return;
+			const call = branch
+				? frappe.xcall("otobitz_integration.otobitz_integration.user_branch_access.set_my_default_branch", {
+						user_permission_name: opt.dataset.up,
+				  })
+				: frappe.xcall("otobitz_integration.otobitz_integration.user_branch_access.clear_my_default_branch");
+			call.then(() => {
+				frappe.show_alert({ message: __("Bekerja di {0}", [branch ? short(branch) : __("Semua Cabang")]), indicator: "blue" });
+				// (lists, forms and the new documents' defaults follow: the page again)
+				setTimeout(() => window.location.reload(), 300);
 			});
 		});
+		setTimeout(() =>
+			document.addEventListener("click", function close(ev) {
+				if (!menu.contains(ev.target)) {
+					menu.remove();
+					document.removeEventListener("click", close);
+				}
+			})
+		);
 	}
 
-	let attempts = 0;
-	const first_try = setInterval(() => {
-		attempts++;
-		const anchor = document.querySelector(".desktop-notifications");
-		if (anchor || attempts > 40) {
-			clearInterval(first_try);
-			if (anchor) ensure_present();
-		}
-	}, 250);
+	// the pages are drawn again as the route changes: put the chip back each time
+	let queued = false;
+	const refresh = () => {
+		if (queued || !shown()) return;
+		queued = true;
+		requestAnimationFrame(() => {
+			queued = false;
+			render();
+			render_navbar();
+		});
+	};
+	load().then(() => {
+		if (!shown()) return;
+		refresh();
+		new MutationObserver(refresh).observe(document.documentElement, { childList: true, subtree: true });
+	});
 
-	frappe.router.on("change", () => setTimeout(ensure_present, 300));
+	// a transaction list (a submittable doctype with a Branch link) opened filtered on the branch worked in (once per
+	// list; a filter the user can clear; not when the link already says a branch)
+	const branch_field = (doctype) => {
+		const meta = frappe.get_meta(doctype);
+		if (!meta?.is_submittable) return null;
+		return (meta.fields || []).find((df) => df.fieldtype === "Link" && df.options === "Branch")?.fieldname || null;
+	};
+	const ListView = frappe.views?.ListView;
+	if (ListView && !ListView.prototype._oto_branch_filter) {
+		ListView.prototype._oto_branch_filter = true;
+		const before_refresh = ListView.prototype.before_refresh;
+		ListView.prototype.before_refresh = function (...args) {
+			return Promise.resolve(before_refresh.apply(this, args))
+				.then(() => load())
+				.then(() => {
+					if (this._oto_branch_done || !ctx || !this.filter_area) return;
+					const field = branch_field(this.doctype);
+					if (!field) return;
+					this._oto_branch_done = true;
+					// (Frappe keeps a list's filters in the user's list settings: the one put here last time comes back
+					// with the list, so once another branch, or "Semua Cabang", is picked it is taken off again; a
+					// branch filter the user chose themselves is left alone)
+					const key = `otobitz:branch_filter:${this.doctype}`;
+					let auto = null;
+					try {
+						auto = localStorage.getItem(key);
+					} catch (e) {
+						// private window / blocked storage: nothing remembered
+					}
+					const remember = (value) => {
+						try {
+							value ? localStorage.setItem(key, value) : localStorage.removeItem(key);
+						} catch (e) {
+							// (as above)
+						}
+					};
+					const on_field = (this.filter_area.get() || []).filter((f) => f[1] === field);
+					let step = Promise.resolve();
+					if (auto && auto !== ctx.active && on_field.length === 1 && on_field[0][2] === "=" && on_field[0][3] === auto) {
+						step = Promise.resolve(this.filter_area.remove(field));
+						on_field.length = 0;
+						remember(null);
+					}
+					if (!ctx.active || on_field.length) return step;
+					return step.then(() => {
+						remember(ctx.active);
+						return this.filter_area.add([[this.doctype, field, "=", ctx.active]]);
+					});
+				});
+		};
+	}
 })();

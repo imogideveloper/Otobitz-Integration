@@ -230,6 +230,23 @@ label.switch-control > .input-area:has(input:checked) ~ .switch-visual > .switch
 	background-color: #5b9bff !important;
 }
 
+/* a read-only switch (a submitted document: no input to be :checked) on when its value is (otobitz_switch_check.js
+   ob-switch-on; user 2026-12-01) */
+.frappe-control.ob-switch-on > label.switch-control:not(:has(.input-area input)) > .switch-visual {
+	border-color: #2d7ff9 !important;
+	background-color: #2d7ff9 !important;
+}
+
+.frappe-control.ob-switch-on > label.switch-control:not(:has(.input-area input)) > .switch-visual > .switch-thumb {
+	left: 23px !important;
+	background-color: #fff !important;
+}
+
+[data-theme="dark"] .frappe-control.ob-switch-on > label.switch-control:not(:has(.input-area input)) > .switch-visual {
+	border-color: #5b9bff !important;
+	background-color: #5b9bff !important;
+}
+
 label.switch-control:hover > .input-area:not(:has(input:checked)) ~ .switch-visual,
 label.switch-control:hover > .input-area:has(input:checked) ~ .switch-visual {
 	filter: brightness(0.95);
@@ -363,4 +380,481 @@ body[data-route^="Form/Payroll Entry/"] .frappe-control[data-fieldname="employee
 	white-space: normal !important;
 	overflow: visible !important;
 	text-overflow: clip !important;
+}
+
+/* List view headers left-aligned over their values, as the auto_trust site (user 2026-12-01). imogi_finance's
+   custom.css centers every header but the first ("Template Name" floating mid-column over left-aligned values);
+   undone here (body: more specific, as imogi_finance's stylesheet loads after this one). A numeric column's header
+   stays right, over its right-aligned figures (Frappe's own text-right). */
+body .list-row-head .list-row-col:not(.list-subject):not(.text-right) {
+	justify-content: flex-start !important;
+	text-align: left !important;
+}
+body .list-row-head .list-row-col.text-right:not(.list-subject) {
+	justify-content: flex-end !important;
+	text-align: right !important;
+}
+
+/* Financial Report Template list: the Report Type / Status pills whole ("Profit and Loss Statement", "Custom
+   Financial Statement"), not cut at Frappe's 150px with "..." (user 2026-12-01) */
+[data-page-route="List/Financial Report Template/List"] .frappe-list .list-row .list-row-col .indicator-pill {
+	max-width: none !important;
+	overflow: visible !important;
+	text-overflow: clip !important;
+}
+
+/* The branch switcher (otobitz_branch_switcher.js) as the auto_trust site's (auto_trust.bundle.css .at-branch-*,
+   90159ab; user 2026-12-01): "Cabang: <branch>" in a tinted chip at every page header's right edge, on the desk's
+   home before the notifications; its menu one switch per branch, on for the branch worked in. */
+body {
+	--oto-branch-bg: #e3eeff;
+}
+[data-theme="dark"] body,
+body[data-theme="dark"] {
+	--oto-branch-bg: #1c2d4a;
+}
+
+.oto-branch-menu {
+	position: fixed;
+	z-index: 1060;
+	max-height: 60vh;
+	overflow-y: auto;
+	padding: 4px;
+	background: var(--card-bg, #fff);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+	box-shadow: var(--shadow-md);
+}
+
+.oto-branch-menu .oto-branch-option {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 10px;
+	border-radius: var(--border-radius-sm);
+	color: var(--text-color);
+	font-size: var(--text-sm);
+	white-space: nowrap;
+	cursor: pointer;
+	text-decoration: none;
+}
+
+.oto-branch-menu .oto-branch-option:hover,
+.oto-branch-menu .oto-branch-option.active {
+	background: var(--oto-branch-bg);
+}
+
+.oto-branch-menu .oto-branch-code {
+	min-width: 28px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.oto-branch-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-right: var(--margin-sm);
+	padding: 4px 10px;
+	border-radius: var(--border-radius-md);
+	background: var(--oto-branch-bg);
+	color: var(--text-color);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-medium);
+	white-space: nowrap;
+}
+
+.page-head .page-actions > .oto-branch-chip {
+	align-self: center;
+	flex: 0 0 auto;
+	margin-left: var(--margin-sm);
+	margin-right: 0;
+}
+
+.oto-branch-menu .oto-branch-name {
+	flex: 1 1 auto;
+}
+
+.oto-branch-menu .oto-branch-switch {
+	position: relative;
+	flex: 0 0 auto;
+	width: 30px;
+	height: 16px;
+	margin-left: 12px;
+	border-radius: 999px;
+	background: var(--gray-300, #d1d5db);
+	transition: background 0.15s ease;
+}
+
+.oto-branch-menu .oto-branch-switch::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+	transition: transform 0.15s ease;
+}
+
+.oto-branch-menu .oto-branch-option.active .oto-branch-switch {
+	background: rgb(45, 127, 249);
+}
+
+.oto-branch-menu .oto-branch-code:empty {
+	display: none;
+}
+
+.oto-branch-menu .oto-branch-option.active .oto-branch-switch::after {
+	transform: translateX(14px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.oto-branch-menu .oto-branch-switch,
+	.oto-branch-menu .oto-branch-switch::after {
+		transition: none;
+	}
+}
+
+/* (the home's top bar: its search box kept centred on the bar whatever the chip's width; the search is flex:1 capped
+   at 300px between the logo and the icons, so a wider icon group would drag it left; kept from the old switcher) */
+header.desktop-navbar:has(.oto-branch-chip) .desktop-search-wrapper {
+	position: absolute !important;
+	left: 50% !important;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	flex: none !important;
+	width: 300px;
+}
+
+/* User form > Roles & Permissions as the auto_trust site's (user 2026-12-01): "Branch Access" (the User Branch Access
+   client script) and Role Profiles on one label column, label left | value right; the Roles' (and every other
+   MultiCheck's on this form) options as switches, label left, the switch at its column's right edge (auto_trust
+   at-check-switch / MultiCheck rules). */
+[data-page-route="User"] {
+	--oto-user-label: 190px;
+	--oto-user-input: 320px;
+}
+
+[data-page-route="User"] .oto-ba {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding-bottom: 12px;
+}
+
+[data-page-route="User"] .oto-ba-row,
+[data-page-route="User"] .frappe-control[data-fieldname="role_profiles"] > .form-group {
+	display: grid;
+	grid-template-columns: var(--oto-user-label) minmax(0, var(--oto-user-input));
+	align-items: center;
+	margin: 0;
+}
+
+[data-page-route="User"] .oto-ba-row-top,
+[data-page-route="User"] .frappe-control[data-fieldname="role_profiles"] > .form-group {
+	align-items: start;
+}
+
+[data-page-route="User"] .oto-ba-label,
+[data-page-route="User"] .frappe-control[data-fieldname="role_profiles"] .control-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	color: var(--text-color);
+	font-size: var(--text-base);
+	font-weight: 400;
+}
+
+[data-page-route="User"] .oto-ba-row-top .oto-ba-label,
+[data-page-route="User"] .frappe-control[data-fieldname="role_profiles"] .control-label {
+	padding-top: 8px;
+}
+
+[data-page-route="User"] .oto-ba-info {
+	display: inline-flex;
+	color: var(--text-muted);
+	cursor: help;
+}
+
+[data-page-route="User"] .oto-ba-box {
+	display: flex;
+	flex-wrap: wrap;
+	align-content: flex-start;
+	gap: 6px;
+	min-height: 88px;
+	padding: 8px;
+	border-radius: var(--border-radius-md, 8px);
+	background: var(--control-bg);
+}
+
+[data-page-route="User"] .oto-ba-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 8px 4px 10px;
+	border-radius: var(--border-radius, 6px);
+	background: var(--fg-color, #fff);
+	box-shadow: var(--shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.08));
+	color: var(--text-color);
+	font-size: var(--text-base);
+	white-space: nowrap;
+}
+
+[data-page-route="User"] .oto-ba-chip-x {
+	display: inline-flex;
+	cursor: pointer;
+	opacity: 0.7;
+}
+
+[data-page-route="User"] .oto-ba-chip-x:hover {
+	opacity: 1;
+}
+
+/* the box's own input (a Branch link): typed in, a branch picked from its list is added at once */
+[data-page-route="User"] .oto-ba-input {
+	flex: 1 1 140px;
+	min-width: 140px;
+}
+
+[data-page-route="User"] .oto-ba-input :is(.form-group, .control-input, .link-field) {
+	margin: 0;
+}
+
+[data-page-route="User"] .oto-ba-input input.form-control {
+	height: 30px;
+	padding: 4px 6px;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+/* the switches: a 40x20 track, its knob grey on the left when off, white on the right on the brand blue when on */
+[data-page-route="User"] :is(.oto-ba-switch, .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox input[type="checkbox"]) {
+	appearance: none;
+	-webkit-appearance: none;
+	flex: none;
+	width: 40px !important;
+	height: 20px;
+	margin: 0 !important;
+	border: 1px solid var(--gray-600, #616161);
+	border-radius: 10px;
+	background-color: var(--fg-color, #fff);
+	background-image: radial-gradient(circle, var(--gray-600, #616161) 0 6px, transparent 6.5px);
+	background-size: 18px 18px;
+	background-position: 1px 50%;
+	background-repeat: no-repeat;
+	box-shadow: none;
+	vertical-align: middle;
+	cursor: pointer;
+	transition: background-position 0.15s, background-color 0.15s, border-color 0.15s;
+}
+
+[data-page-route="User"] :is(.oto-ba-switch, .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox input[type="checkbox"]):checked {
+	border-color: #2d7ff9;
+	background-color: #2d7ff9;
+	background-image: radial-gradient(circle, #fff 0 6px, transparent 6.5px);
+	background-position: calc(100% - 1px) 50%;
+}
+
+[data-page-route="User"] :is(.oto-ba-switch, .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox input[type="checkbox"]):focus {
+	box-shadow: none;
+}
+
+[data-page-route="User"] :is(.oto-ba-switch, .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox input[type="checkbox"]):focus-visible {
+	outline: 2px solid #2d7ff9;
+	outline-offset: 1px;
+}
+
+[data-page-route="User"] .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox input[type="checkbox"]:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+
+[data-page-route="User"] .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox > label {
+	display: flex;
+	flex-direction: row-reverse;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	padding-right: 16px;
+}
+
+[data-page-route="User"] .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox > label .label-area {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-page-route="User"] :is(.oto-ba-switch, .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox input[type="checkbox"]) {
+		transition: none;
+	}
+}
+
+@media (max-width: 767px) {
+	[data-page-route="User"] .oto-ba-row,
+	[data-page-route="User"] .frappe-control[data-fieldname="role_profiles"] > .form-group {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 6px;
+	}
+}
+
+/* Asset form as the auto_trust site's (user 2026-12-01). Its fields label left | input right: each form column a
+   label | input grid every field row joins through subgrid, so the label column is as wide as that column's longest
+   label (one line) and the inputs line up (auto_trust.bundle.css "Every form page"); a switch (Check, drawn by
+   otobitz_switch_check.js) on the same columns, its label left and the switch where the inputs start. Tables, HTML
+   and buttons keep the column's whole width. */
+@media (min-width: 768px) {
+	[data-page-route="Asset"] .form-layout .form-section .form-column > form {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr);
+		column-gap: 12px;
+	}
+
+	[data-page-route="Asset"] .form-layout .form-section .form-column > form > * {
+		grid-column: 1 / -1;
+	}
+
+	[data-page-route="Asset"] .form-layout .form-section .form-column > form > .frappe-control:not(.hide-control):not([data-fieldtype="Table"]):not([data-fieldtype="Check"]):not([data-fieldtype="Button"]):not([data-fieldtype="HTML"]):not([data-fieldtype="Heading"]) {
+		display: grid;
+		grid-template-columns: subgrid;
+	}
+
+	[data-page-route="Asset"] .form-layout .form-section .form-column > form > .frappe-control:not([data-fieldtype="Table"]):not([data-fieldtype="Check"]):not([data-fieldtype="Button"]):not([data-fieldtype="HTML"]):not([data-fieldtype="Heading"]) > .form-group {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid !important;
+		column-gap: 12px;
+		align-items: center;
+		margin-bottom: var(--margin-sm, 8px);
+	}
+
+	[data-page-route="Asset"] .form-layout .form-section .form-column > form > .frappe-control > .form-group > .clearfix {
+		grid-column: 1;
+		margin: 0;
+	}
+
+	[data-page-route="Asset"] .form-layout .form-section .form-column > form > .frappe-control > .form-group > :is(.control-input-wrapper, .help-box) {
+		grid-column: 2;
+		min-width: 0;
+	}
+
+	[data-page-route="Asset"] .form-layout .form-section .form-column .frappe-control .control-label {
+		margin: 0;
+		padding: 0;
+		white-space: nowrap;
+	}
+
+	/* the switches: label in the label column, the switch where the inputs start */
+	[data-page-route="Asset"] .form-layout .form-section .form-column > form > .frappe-control[data-fieldtype="Check"]:not(.hide-control) {
+		display: grid;
+		grid-template-columns: subgrid;
+		align-items: center;
+		margin-bottom: var(--margin-sm, 8px);
+	}
+
+	[data-page-route="Asset"] .form-layout .form-section .form-column > form > .frappe-control[data-fieldtype="Check"] > label.switch-control {
+		display: contents !important;
+	}
+
+	[data-page-route="Asset"] .form-layout .form-section .form-column > form > .frappe-control[data-fieldtype="Check"] > label.switch-control > .switch-text {
+		grid-column: 1;
+		width: auto !important;
+		white-space: nowrap;
+	}
+
+	[data-page-route="Asset"] .form-layout .form-section .form-column > form > .frappe-control[data-fieldtype="Check"] > label.switch-control > :is(.input-area, .switch-visual) {
+		grid-column: 2;
+		grid-row: 1;
+		justify-self: start;
+	}
+}
+
+/* the "Transaksi" menu at the right end of the tab bar (asset_form.js; auto_trust's smart buttons) */
+.form-tabs-list .oto-smart-buttons {
+	display: flex;
+	flex: none;
+	gap: 6px;
+	margin-left: auto;
+	padding: 0 var(--padding-sm, 8px);
+}
+
+.oto-smart-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.dropdown-item.oto-smart-button {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.oto-smart-button-count {
+	min-width: 20px;
+	padding: 0 6px;
+	border-radius: 999px;
+	background: var(--oto-branch-bg, #e3eeff);
+	color: #2d7ff9;
+	font-size: var(--text-xs, 11px);
+	font-weight: 600;
+	line-height: 18px;
+	text-align: center;
+}
+
+.oto-smart-menu {
+	min-width: 280px;
+}
+
+.oto-smart-menu-head {
+	padding: 4px 12px 6px;
+	color: var(--text-muted);
+	font-size: var(--text-xs, 11px);
+	white-space: nowrap;
+}
+
+.dropdown-item.oto-smart-button .oto-smart-button-label {
+	flex: 1 1 auto;
+}
+
+.oto-smart-button-first {
+	color: var(--text-muted);
+	font-size: var(--text-xs, 11px);
+	white-space: nowrap;
+}
+
+/* Forms use the full page width instead of Frappe's 900px column (like Frappe's per-browser "Toggle Full Width"), as
+   the auto_trust site's (auto_trust.bundle.css, 90159ab; user 2026-12-01 "kurang lebar, samain"): every form, so wide
+   tables such as Items scale with the screen for every user. `body` matches the specificity of Frappe's
+   `body:not(.full-width) .std-form-layout ...`. */
+body .std-form-layout .form-section :is(.section-head, .section-body),
+body .form-footer {
+	max-width: none;
+}
+
+/* Asset form: a date, a date and time, a time and a number at their own width (auto_trust.bundle.css "Every form",
+   90159ab; the text, link and choice inputs by asset_form.js). Form fields only, not table cells. */
+[data-page-route="Asset"] .form-column > form > .frappe-control[data-fieldtype="Date"] .control-input-wrapper {
+	max-width: 150px;
+}
+
+[data-page-route="Asset"] .form-column > form > .frappe-control[data-fieldtype="Datetime"] .control-input-wrapper {
+	max-width: 210px;
+}
+
+[data-page-route="Asset"] .form-column > form > .frappe-control[data-fieldtype="Time"] .control-input-wrapper {
+	max-width: 120px;
+}
+
+[data-page-route="Asset"] .form-column > form > .frappe-control:is([data-fieldtype="Currency"], [data-fieldtype="Float"], [data-fieldtype="Int"], [data-fieldtype="Percent"]) .control-input-wrapper {
+	max-width: 210px;
 }

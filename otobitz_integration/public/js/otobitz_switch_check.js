@@ -63,6 +63,9 @@
 			const el = this.$wrapper && this.$wrapper[0];
 			const parent = el && el.parentElement;
 			if (parent) el.classList.toggle("ob-switch-in-grid", getComputedStyle(parent).display === "grid");
+			// a read-only switch (a submitted document) has no input to be :checked: its value says on / off
+			// (desk.css ob-switch-on; user 2026-12-01, Asset > Calculate Depreciation showed off while on)
+			if (el) el.classList.toggle("ob-switch-on", !!cint(this.value ?? (this.doc && this.doc[this.df.fieldname])));
 		};
 		mark();
 		// first refresh can run before the page-route attribute (which the grid rules key on) is set

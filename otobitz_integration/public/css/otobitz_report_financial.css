@@ -1,6 +1,7 @@
-/* Financial statements (Balance Sheet, Profit and Loss, Cash Flow, Trial Balance...; otobitz_report_financial.js):
-   laid out as the auto_trust site's. Every rule under body.oto-fin-page, set by the script only while one of those
-   reports is open, so the other query reports keep Frappe's look. */
+/* Financial Reports (the reports in the desk sidebar's "Financial Reports"; otobitz_report_financial.js): laid out
+   as the auto_trust site's. Its report rules ported whole from auto_trust.bundle.css (auto_trust 90159ab, user
+   2026-12-01), the names at- -> oto-; every rule under body.oto-fin-page, set by the script only while one of those
+   reports is open, so the other query reports keep Frappe's look. The otobitz-only rules after them. */
 body.oto-fin-page {
 	--oto-fin-head-bg: #e3eeff;
 	--oto-fin-hover-bar: #2d7ff9;
@@ -12,7 +13,9 @@ body.oto-fin-page[data-theme="dark"] {
 	--oto-fin-hover-bar: #5b9bff;
 }
 
-/* the filter fields on the left, the switches stacked in a column on the right */
+/* Query reports: the filter fields on the left, the check boxes stacked in a column on the right (both moved
+   into their boxes by report_filter_layout.js). Frappe's col-md-2 width is dropped: the grid sizes the cells.
+   On phones both boxes wrap, as Frappe's own layout. */
 body.oto-fin-page #page-query-report .page-form.oto-filter-split > :is(.oto-filter-fields, .oto-filter-checks) {
 	display: flex;
 	flex-wrap: wrap;
@@ -27,6 +30,7 @@ body.oto-fin-page #page-query-report .page-form.oto-filter-split > :is(.oto-filt
 
 	body.oto-fin-page #page-query-report .page-form.oto-filter-split > .oto-filter-fields {
 		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
 		flex: 1 1 auto;
 		width: auto;
 		min-width: 0;
@@ -37,9 +41,9 @@ body.oto-fin-page #page-query-report .page-form.oto-filter-split > :is(.oto-filt
 		flex-direction: column;
 		flex-wrap: nowrap;
 		width: auto;
-		margin-left: 28px;
 	}
 
+	/* stacked closely, as a list, rather than one form row each */
 	body.oto-fin-page #page-query-report .page-form.oto-filter-split > .oto-filter-checks > .frappe-control {
 		margin: 0;
 	}
@@ -48,6 +52,7 @@ body.oto-fin-page #page-query-report .page-form.oto-filter-split > :is(.oto-filt
 		margin: 0 0 6px;
 	}
 
+	/* collapsed filters (e.g. General Ledger) hide their check boxes: no empty column then */
 	body.oto-fin-page #page-query-report .page-form.oto-filter-split > .oto-filter-checks:not(:has(> :not(.hidden, .hide-control))) {
 		display: none;
 	}
@@ -57,11 +62,30 @@ body.oto-fin-page #page-query-report .page-form.oto-filter-split > :is(.oto-filt
 		max-width: none;
 		flex: none;
 	}
+}
 
-	/* as many columns as fit with every value whole: two at 1280, three on a wide screen */
-	body.oto-fin-page #page-query-report .page-form.oto-fin-filters:not(.oto-filter-split),
+/* P&L per Cost Center: no row-number column, so the Account column is the first one; Frappe pads the first
+   column 8px (made for row numbers), which drops its text below the figures: padded as the others */
+body.oto-fin-page[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-cell__content--col-0 {
+	padding: 5px;
+}
+body.oto-fin-page[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-cell__content--header-0 {
+	padding: 5px 16px 5px 5px;
+}
+
+/* Financial statements (Balance Sheet, Profit and Loss, Cash Flow, Trial Balance; report_financial.js): the
+   filters as a form, label left | choice right, three to a row (two on a narrow desktop, one on a phone), the
+   labels' column as wide as the longest label (--oto-fin-label); Project boxed like the others; the tree's
+   Level / Expand / Collapse in a cell among them. The table's amounts as a statement's (no "Rp", negatives in
+   brackets and red, totals under a line). */
+/* as many columns as fit with every value whole (no "PT. Astra A…"): two at 1280, three on a wide screen; a report
+   without switches (no right column, e.g. P&L per Cost Center) the same, on the form itself */
+@media (min-width: 992px) {
+	body.oto-fin-page #page-query-report .page-form.oto-fin-filters:is(.oto-filter-split > .oto-filter-fields, :not(.oto-filter-split)),
 	body.oto-fin-page #page-query-report .page-form.oto-filter-split.oto-fin-filters > .oto-filter-fields {
 		display: grid;
+		/* (a column at least its labels' width and 200px of input: a long label, "Payment Terms Template", no
+		   longer squeezes its input into cutting what it shows) */
 		grid-template-columns: repeat(auto-fill, minmax(max(330px, calc(var(--oto-fin-label, 110px) + 212px)), 1fr));
 		column-gap: 28px;
 		row-gap: 8px;
@@ -72,62 +96,10 @@ body.oto-fin-page #page-query-report .page-form.oto-filter-split > :is(.oto-filt
 		max-width: none;
 		flex: none;
 	}
-
-	/* a switch's label on one line in the right-hand column */
-	body.oto-fin-page #page-query-report .page-form.oto-filter-split:not(.oto-fin-checks-below) > .oto-filter-checks .label-area {
-		white-space: nowrap;
-	}
-
-	/* many switches (Trial Balance): a row of their own under the filters */
-	body.oto-fin-page #page-query-report .page-form.oto-filter-split.oto-fin-filters.oto-fin-checks-below {
-		flex-wrap: wrap;
-	}
-
-	body.oto-fin-page #page-query-report .page-form.oto-filter-split.oto-fin-filters.oto-fin-checks-below > .oto-filter-fields {
-		flex: 1 1 100%;
-	}
-
-	body.oto-fin-page #page-query-report .page-form.oto-filter-split.oto-fin-filters.oto-fin-checks-below > .oto-filter-checks {
-		display: grid;
-		flex: 1 1 100%;
-		grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-		gap: 6px 20px;
-		justify-content: start;
-		min-width: 0;
-		max-width: 100%;
-		margin: 0;
-		padding: 10px 4px 2px;
-	}
-
-	body.oto-fin-page #page-query-report .page-form.oto-fin-checks-below > .oto-filter-checks .checkbox {
-		margin: 0;
-	}
-
-	/* the rows of switches close together (user, 2026-11-06): each switch as tall as its toggle, not the 34px
-	   the fixed 33.5px of the column on the right, the rows 10px apart */
-	body.oto-fin-page #page-query-report .page-form.oto-fin-checks-below > .oto-filter-checks {
-		row-gap: 10px !important;
-	}
-	body.oto-fin-page #page-query-report .page-form.oto-fin-checks-below > .oto-filter-checks > .frappe-control[data-fieldtype="Check"] {
-		height: auto;
-	}
-	body.oto-fin-page #page-query-report .page-form.oto-fin-checks-below > .oto-filter-checks .switch-control {
-		padding-top: 0 !important;
-		min-height: 0 !important;
-		margin: 0 !important;
-	}
-
-	body.oto-fin-page #page-query-report .page-form.oto-fin-checks-below > .oto-filter-checks .label-area {
-		white-space: nowrap;
-		font-size: var(--text-sm, 12px) !important;
-	}
-
-	body.oto-fin-page #page-query-report .page-form.oto-fin-checks-below > .oto-filter-checks > .frappe-control {
-		padding-right: 0 !important;
-	}
 }
 
-/* label | choice (!important: Frappe sets display:flex inline on the last filter when it collapses the others) */
+/* (!important: Frappe sets display:flex inline on the last filter shown when it collapses the others, General
+   Ledger, to put its "more filters" chevron there) */
 body.oto-fin-page #page-query-report .page-form.oto-fin-filters .oto-fin-field:not(.hide-control, .hidden) {
 	display: grid !important;
 	grid-template-columns: var(--oto-fin-label, 110px) minmax(0, 1fr);
@@ -137,11 +109,10 @@ body.oto-fin-page #page-query-report .page-form.oto-fin-filters .oto-fin-field:n
 	padding: 0;
 }
 
+/* each choice in its box (report_financial.js wraps the input with its select arrow and placeholder), as wide
+   as the input column: Cost Center / Project (lists of several) the same width as the others */
 body.oto-fin-page #page-query-report .page-form.oto-fin-filters .oto-fin-field {
-	/* !important: imogi_finance's list_filter_fit.js sets an inline min-width (and flex) on a MultiSelectList
-	   filter (Cost Center, Project), measured from its hidden search box, which made it wider than the others */
-	min-width: 0 !important;
-	flex: none !important;
+	min-width: 0;
 	padding-right: 0 !important;
 }
 
@@ -153,6 +124,7 @@ body.oto-fin-page #page-query-report .page-form.oto-fin-filters .oto-fin-input {
 	min-width: 0;
 }
 
+/* the input takes the box; Frappe's "more filters" chevron beside it */
 body.oto-fin-page #page-query-report .page-form.oto-fin-filters .oto-fin-input > :is(.link-field, .awesomplete, .multiselect-list, select, input) {
 	flex: 1 1 auto;
 	min-width: 0;
@@ -203,7 +175,6 @@ body.oto-fin-page #page-query-report .page-form.oto-fin-filters .oto-fin-tree .b
 	white-space: nowrap;
 }
 
-/* the amounts as a statement's */
 body.oto-fin-page #page-query-report .oto-fin-num {
 	text-align: right;
 	font-variant-numeric: tabular-nums;
@@ -225,7 +196,9 @@ body.oto-fin-page #page-query-report .oto-fin-total {
 	font-weight: 700;
 }
 
-/* the rows' box as tall as the screen left (--oto-fin-rows), so the page doesn't scroll */
+/* financial statements: the rows' box as tall as the screen left (--oto-fin-rows, report_financial.js), so the page
+   doesn't scroll and the filters, cards and the table's header stay; the footer's tips (now empty of the tree's
+   controls) don't push the page */
 body.oto-fin-page #page-query-report .oto-fin-report .dt-scrollable {
 	height: var(--oto-fin-rows) !important;
 }
@@ -238,7 +211,8 @@ body.oto-fin-page #page-query-report:has(.oto-fin-report) .layout-main-section {
 	margin-bottom: 0;
 }
 
-/* the cards one compact row, close under the filters */
+/* financial statements: the cards one compact row (four amounts side by side, not two rows of large type), close
+   under the filters, so the table keeps most of the screen */
 body.oto-fin-page #page-query-report:has(.oto-fin-report) .report-summary {
 	display: grid !important;
 	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -271,11 +245,22 @@ body.oto-fin-page #page-query-report:has(.oto-fin-report) .page-form {
 	margin-bottom: 0;
 }
 
-/* the header in a block of the brand tint, the row under the mouse in a lighter one; nothing in a cell wraps */
+/* financial statements: the header's grey only on its cells (the row runs past the columns, into the room kept
+   for the rows' scrollbar), so the header ends where the rows end */
 body.oto-fin-page #page-query-report .oto-fin-report .dt-row-header {
 	background: transparent;
 }
 
+/* financial statements: the switches (Accumulated Values...) a step away from the filters on their left */
+@media (min-width: 992px) {
+	body.oto-fin-page #page-query-report .page-form.oto-filter-split.oto-fin-filters > .oto-filter-checks {
+		margin-left: 28px;
+	}
+}
+
+/* every query report (user, 2026-10-29): the header in a block of the brand tint (as the Imogi tables' headers),
+   and the row under the mouse in a lighter one of it, so a line is followed across to its amounts; nothing in a
+   cell wraps (the columns are as wide as their content, report_financial.js) */
 body.oto-fin-page #page-query-report .datatable .dt-row-header :is(.dt-cell, .dt-cell__content) {
 	background: var(--oto-fin-head-bg);
 	color: var(--text-color);
@@ -286,8 +271,80 @@ body.oto-fin-page #page-query-report .datatable .dt-scrollable .dt-row:hover :is
 	background: color-mix(in srgb, var(--oto-fin-hover-bar) 16%, var(--fg-color));
 }
 
+/* financial statements with many switches (Trial Balance): the switches a row of their own under the filters,
+   as many columns as fit with each label on one line (report_financial.js sets oto-fin-checks-below) */
+@media (min-width: 992px) {
+	body.oto-fin-page #page-query-report .page-form.oto-filter-split.oto-fin-filters.oto-fin-checks-below {
+		flex-wrap: wrap;
+	}
+
+	body.oto-fin-page #page-query-report .page-form.oto-filter-split.oto-fin-filters.oto-fin-checks-below > .oto-filter-fields {
+		flex: 1 1 100%;
+	}
+
+	body.oto-fin-page #page-query-report .page-form.oto-filter-split.oto-fin-filters.oto-fin-checks-below > .oto-filter-checks {
+		display: grid;
+		flex: 1 1 100%;
+		grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+		gap: 6px 20px;
+		justify-content: start;
+		min-width: 0;
+		max-width: 100%;
+		margin: 0;
+		padding: 10px 4px 2px;
+	}
+
+	body.oto-fin-page #page-query-report .page-form.oto-fin-checks-below > .oto-filter-checks .checkbox {
+		margin: 0;
+	}
+
+	body.oto-fin-page #page-query-report .page-form.oto-fin-checks-below > .oto-filter-checks .label-area {
+		white-space: nowrap;
+		font-size: var(--text-sm, 12px) !important;
+	}
+
+	/* (Frappe's 16px on a control's right: the columns' gap is the space between them) */
+	body.oto-fin-page #page-query-report .page-form.oto-fin-checks-below > .oto-filter-checks > .frappe-control {
+		padding-right: 0 !important;
+	}
+}
+
 body.oto-fin-page #page-query-report .datatable .dt-cell__content {
 	white-space: nowrap;
+}
+
+/* query reports: the row numbers whole (Frappe sizes their column for its smaller type: "10" came out cut) */
+body.oto-fin-page #page-query-report .datatable :is(.dt-cell__content--col-0, .dt-cell__content--header-0) {
+	padding-left: 2px;
+	padding-right: 2px;
+	font-size: var(--text-sm);
+	text-align: center;
+	text-overflow: clip;
+}
+
+/* query reports: a switch's label on one line in the right-hand column (a longer one sends the switches under
+   the filters, report_financial.js) */
+@media (min-width: 992px) {
+	body.oto-fin-page #page-query-report .page-form.oto-filter-split:not(.oto-fin-checks-below) > .oto-filter-checks .label-area {
+		white-space: nowrap;
+	}
+}
+
+/* ---- otobitz only ------------------------------------------------------------------------------------------- */
+
+/* (!important: imogi_finance's list_filter_fit.js sets an inline min-width (and flex) on a MultiSelectList filter,
+   Cost Center / Project, measured from its hidden search box, which made it wider than the others) */
+body.oto-fin-page #page-query-report .page-form.oto-fin-filters .oto-fin-field {
+	min-width: 0 !important;
+	flex: none !important;
+}
+
+/* the filter fields' box as the auto_trust site's (its general .at-filter-fields rule, list filters' and reports'):
+   a little inset, a line under it before the switches / the table */
+body.oto-fin-page #page-query-report .page-form.oto-fin-filters > .oto-filter-fields {
+	padding: 4px 4px 10px;
+	margin-bottom: 6px;
+	border-bottom: 1px solid var(--border-color);
 }
 
 /* Frappe keeps 90px free under every page: none under a statement, whose rows already end at the screen's foot
@@ -296,37 +353,20 @@ body.oto-fin-page[data-route^="query-report/"] .main-section:has(.oto-fin-report
 	padding-bottom: 0 !important;
 }
 
-/* the Account column as on the auto_trust site: its names and title a size smaller (13px), the title centred */
-body.oto-fin-page #page-query-report .oto-fin-report .datatable :is(.dt-cell__content--col-0, .dt-cell__content--header-0) {
-	padding-left: 2px;
-	padding-right: 2px;
-	font-size: var(--text-sm);
-	text-align: center;
-	text-overflow: clip;
-}
-
-/* the filter fields' box as the auto_trust site's: a little inset, a line under it before the cards */
-body.oto-fin-page #page-query-report .page-form.oto-fin-filters > .oto-filter-fields {
-	padding: 4px 4px 10px;
-	margin-bottom: 6px;
-	border-bottom: 1px solid var(--border-color);
-}
-
-/* every filter as wide as its grid column (a list's box, Cost Center / Project, no wider than the others) */
-body.oto-fin-page #page-query-report .page-form.oto-fin-filters > .oto-filter-fields > .frappe-control {
-	width: auto !important;
-	min-width: 0 !important;
-	max-width: 100% !important;
-}
-
 /* the switches as the auto_trust site's: the switch first (40x20, grey knob left when off, white knob right on blue
-   when on), its label after it on one line, 13px; one under the other 33px apart. otobitz_switch_check.js draws its
+   when on), its label after it on one line, 13px; each 28px tall, 6px apart (auto_trust 90159ab). otobitz_switch_check.js draws its
    own track (.switch-visual) after the label: hidden here, the checkbox itself drawn as the switch instead */
 body.oto-fin-page #page-query-report .oto-filter-checks > .frappe-control[data-fieldtype="Check"] {
-	height: 33.5px;
+	height: 28px;
 	min-height: 0;
 	margin: 0 !important;
 	padding: 0 !important;
+}
+
+/* (in the column on the right, 6px under each, as auto_trust's .checkbox margin there; under the filters the grid's
+   gap spaces them) */
+body.oto-fin-page #page-query-report .page-form.oto-filter-split:not(.oto-fin-checks-below) > .oto-filter-checks > .frappe-control[data-fieldtype="Check"] {
+	margin-bottom: 6px !important;
 }
 
 body.oto-fin-page #page-query-report .oto-filter-checks label.switch-control {
@@ -336,9 +376,9 @@ body.oto-fin-page #page-query-report .oto-filter-checks label.switch-control {
 	align-items: flex-start;
 	gap: 8px !important;
 	width: auto !important;
-	min-height: 27.5px;
+	min-height: 25.5px;
 	margin: 0;
-	padding: 3px 0 0;
+	padding: 2.5px 0 0;
 	cursor: pointer;
 }
 
@@ -428,15 +468,4 @@ body.oto-fin-page[data-route^="query-report/"] .page-head .custom-actions > .inn
 
 body.oto-fin-page[data-route^="query-report/"] .page-head .custom-actions > button:is([data-label="Show%20Chart"], [data-label="Hide%20Chart"]) {
 	order: 1;
-}
-
-/* a switch put among the filters, under one of them (CHECK_UNDER in the script): in the cell the script gives it;
-   level with the inputs. Its own box under the filters, left empty, not shown */
-body.oto-fin-page #page-query-report .page-form.oto-fin-filters > .oto-filter-checks:not(:has(> .frappe-control:not(.hide-control, .hidden))) {
-	display: none !important;
-}
-body.oto-fin-page #page-query-report .page-form.oto-fin-filters > .oto-filter-fields > .oto-check-cell {
-	display: flex;
-	align-items: center;
-	min-width: 0;
 }

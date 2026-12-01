@@ -75,6 +75,15 @@ def remove_user_branch(user_permission_name: str) -> None:
 
 
 @frappe.whitelist()
+def remove_all_user_branches(user: str) -> None:
+	"""The User form's "Access All Branches" switched on (as the auto_trust site's, user 2026-12-01): every Branch
+	User Permission row of this user removed, so nothing restricts them to a branch (sees every branch)."""
+	frappe.only_for("System Manager")
+	for name in frappe.get_all("User Permission", filters={"user": user, "allow": "Branch"}, pluck="name"):
+		frappe.delete_doc("User Permission", name, ignore_permissions=True)
+
+
+@frappe.whitelist()
 def get_workspace_access_map() -> dict[str, dict]:
 	"""One module (Workspace) -> its own Role gate plus a breakdown of every
 	DocType link it holds -> the Roles that can read that DocType. Lets the
@@ -326,4 +335,19 @@ def set_my_default_branch(user_permission_name: str) -> None:
 		0,
 	)
 	frappe.db.set_value("User Permission", user_permission_name, "is_default", 1)
+	frappe.clear_cache(user=frappe.session.user)
+
+
+@frappe.whitelist()
+def clear_my_default_branch() -> None:
+	""""Semua Cabang" in the branch switcher (as the auto_trust site's, user 2026-12-01): none of the current
+	user's own Branch User Permission rows default, so no branch is pre-filled and no list opens filtered on
+	one. Their User Permissions themselves are untouched (what they may see stays the same). Scoped to
+	frappe.session.user, as set_my_default_branch."""
+	frappe.db.set_value(
+		"User Permission",
+		{"user": frappe.session.user, "allow": "Branch"},
+		"is_default",
+		0,
+	)
 	frappe.clear_cache(user=frappe.session.user)

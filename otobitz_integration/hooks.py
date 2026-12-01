@@ -26,8 +26,8 @@ required_apps = ["frappe/erpnext"]
 
 # include js, css files in header of desk.html
 app_include_css = [
-	"/assets/otobitz_integration/css/desk.css?v=22",
-	"/assets/otobitz_integration/css/otobitz_report_financial.css?v=13",
+	"/assets/otobitz_integration/css/desk.css?v=34",
+	"/assets/otobitz_integration/css/otobitz_report_financial.css?v=16",
 ]
 # The query string is a manual cache-buster: app_include_js isn't routed
 # through esbuild's content-hashed .bundle.js/assets.json manifest (that only
@@ -42,16 +42,17 @@ app_include_js = [
 	"/assets/otobitz_integration/js/otobitz_favorites.js?v=2",
 	"/assets/otobitz_integration/js/otobitz_list_page_length.js?v=1",
 	"/assets/otobitz_integration/js/otobitz_list_hscroll.js?v=1",
-	"/assets/otobitz_integration/js/otobitz_switch_check.js?v=8",
+	"/assets/otobitz_integration/js/otobitz_switch_check.js?v=9",
 	"/assets/otobitz_integration/js/otobitz_global_search.js?v=18",
-	"/assets/otobitz_integration/js/otobitz_report_financial.js?v=33",
+	"/assets/otobitz_integration/js/otobitz_report_financial.js?v=34",
+	"/assets/otobitz_integration/js/otobitz_report_links.js?v=1",
 	"/assets/otobitz_integration/js/otobitz_grid_fit.js?v=2",
 	"/assets/otobitz_integration/js/otobitz_link_all_options.js?v=1",
 	"/assets/otobitz_integration/js/vendor/html-to-image.js?v=1",
 	"/assets/otobitz_integration/js/otobitz_screenshot.js?v=2",
 	"/assets/otobitz_integration/js/otobitz_raw_data_view.js?v=2",
 	"/assets/otobitz_integration/js/otobitz_view_raw_json.js?v=3",
-	"/assets/otobitz_integration/js/otobitz_branch_switcher.js?v=7",
+	"/assets/otobitz_integration/js/otobitz_branch_switcher.js?v=10",
 	"/assets/otobitz_integration/js/otobitz_field_description_icon.js?v=2",
 ]
 
@@ -71,7 +72,13 @@ app_include_js = [
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
-doctype_js = {"Payroll Entry": "public/js/payroll_entry_branch_cost_center.js"}
+doctype_js = {
+	"Payroll Entry": "public/js/payroll_entry_branch_cost_center.js",
+	# User form: every button in one "Actions" dropdown (as the auto_trust site)
+	"User": "public/js/user_form_actions.js",
+	# Asset form: its connections in one "Transaksi" menu on the tab bar (as the auto_trust site)
+	"Asset": "public/js/asset_form.js",
+}
 doctype_list_js = {
 	"OtoBitz Failed Sync": "public/js/otobitz_failed_sync_list.js",
 	"Employee": "public/js/employee_list.js",
@@ -265,6 +272,8 @@ scheduler_events = {
 after_migrate = [
 	"otobitz_integration.install.reapply_fixtures",
 	"otobitz_integration.install.hide_desktop_icons",
+	# P&L per Cost Center di sidebar Financial Reports, di bawah Profit and Loss (seperti situs auto_trust)
+	"otobitz_integration.financial_sidebar.ensure_pl_per_cost_center_link",
 ]
 
 # Fixtures
