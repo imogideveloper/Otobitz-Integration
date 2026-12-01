@@ -1,0 +1,33 @@
+{
+ "content": null,
+ "creation": "2026-12-01 16:30:00.000000",
+ "docstatus": 0,
+ "doctype": "Page",
+ "icon": "hard-drive",
+ "idx": 0,
+ "modified": "2026-12-01 16:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "OtoBitz Integration",
+ "name": "asset-overview",
+ "owner": "Administrator",
+ "page_name": "asset-overview",
+ "roles": [
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Accounts User"
+  },
+  {
+   "role": "Quality Manager"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Aset Tetap"
+}

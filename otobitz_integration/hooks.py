@@ -274,6 +274,8 @@ after_migrate = [
 	"otobitz_integration.install.hide_desktop_icons",
 	# P&L per Cost Center di sidebar Financial Reports, di bawah Profit and Loss (seperti situs auto_trust)
 	"otobitz_integration.financial_sidebar.ensure_pl_per_cost_center_link",
+	# Assets sidebar: Dashboard opens the "Aset Tetap" page (seperti situs auto_trust)
+	"otobitz_integration.asset_sidebar.relink_asset_dashboard",
 ]
 
 # Fixtures

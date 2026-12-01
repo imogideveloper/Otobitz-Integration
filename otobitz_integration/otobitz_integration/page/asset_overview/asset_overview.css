@@ -1,0 +1,846 @@
+/* Aset Tetap (asset_overview.js). Calm modern look (user 2026-12-01: "terlalu mencolok, tapi jangan terlalu
+   classic"): neutral greys, one blue accent for the value still standing, colour for a status only as a small dot or
+   pill; thin bars, hairline cards. The rest Frappe's own tokens, so the dark theme follows. */
+[data-page-route="asset-overview"] .layout-main-section {
+	border: 0;
+	background: transparent;
+}
+
+.ato {
+	--ato-left: #2d7ff9;
+	/* (from the text colour, so it stays a soft grey in the dark theme too) */
+	--ato-used: color-mix(in srgb, var(--text-color) 20%, var(--ato-card));
+	--ato-alert: #d97706;
+	--ato-danger: #dc2626;
+	--ato-ok: #16a34a;
+	--ato-card: var(--fg-color);
+	--ato-line: var(--border-color);
+	--ato-track: color-mix(in srgb, var(--text-color) 7%, var(--ato-card));
+	--ato-muted: var(--text-muted);
+	--ato-radius: 12px;
+	display: grid;
+	/* one column no wider than the page: a branch switch that scrolls stays inside it */
+	grid-template-columns: minmax(0, 1fr);
+	gap: 16px;
+	/* the list views' side gutter: off the sidebar and the window's edge */
+	padding: 8px 15px 40px;
+	color: var(--text-color);
+	font-variant-numeric: tabular-nums;
+}
+
+.ato-empty,
+.ato-quiet {
+	padding: 24px 0;
+	color: var(--ato-muted);
+}
+
+.ato-muted {
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+.ato-card {
+	min-width: 0;
+	padding: 20px 24px;
+	border: 1px solid var(--ato-line);
+	border-radius: var(--ato-radius);
+	background: var(--ato-card);
+	box-shadow: none;
+}
+
+.ato-label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 14px;
+	color: var(--ato-muted);
+	font-size: 13px;
+	font-weight: 500;
+}
+
+/* head: as of when, the branch switch */
+.ato-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.ato-asof {
+	color: var(--ato-muted);
+}
+
+.ato-head > * {
+	min-width: 0;
+}
+
+.ato-branch {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	font-weight: 400;
+}
+
+.ato-branch span {
+	color: var(--ato-muted);
+	white-space: nowrap;
+}
+
+.ato-branch select {
+	width: 220px;
+	max-width: 100%;
+	min-height: 36px;
+	padding-right: 32px;
+	/* a dropdown that looks like one: its arrow */
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23737a85' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 12px center;
+	cursor: pointer;
+}
+
+.ato-act:focus-visible,
+.ato-table tr:focus-visible {
+	outline: 2px solid var(--ato-left);
+	outline-offset: 2px;
+}
+
+/* top: the value (wide) | what needs action */
+.ato-top {
+	display: grid;
+	grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+	gap: 16px;
+	/* each card as tall as its own content: the whole list of what needs action opened doesn't stretch the value */
+	align-items: start;
+}
+
+/* the number and its figures side by side, the bar under both */
+.ato-value-top {
+	display: grid;
+	flex: 1;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: space-between;
+	gap: 20px;
+}
+
+/* the value card: the number at the top, its figures and bar under it */
+.ato-value {
+	display: flex;
+	flex-direction: column;
+}
+
+.ato-hero {
+	font-size: 40px;
+	font-weight: 600;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+	color: var(--text-color);
+}
+
+.ato-sub {
+	margin-top: 6px;
+	color: var(--ato-muted);
+}
+
+.ato-bar {
+	display: flex;
+	height: 6px;
+	margin: 20px 0 0;
+	overflow: hidden;
+	border-radius: 3px;
+	background: var(--ato-track);
+}
+
+.ato-bar-left {
+	background: var(--ato-left);
+}
+
+.ato-bar-used,
+.ato-key-used {
+	background: var(--ato-used);
+}
+
+.ato-legend {
+	display: grid;
+	grid-template-columns: repeat(2, max-content);
+	gap: 10px 32px;
+	margin: 0;
+}
+
+/* the book value's four figures in one row under it, each a small label over its number */
+.ato-value .ato-legend {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 0;
+	padding-top: 16px;
+	border-top: 1px solid var(--ato-line);
+}
+
+.ato-value .ato-legend > div + div {
+	padding-left: 16px;
+	border-left: 1px solid var(--ato-line);
+}
+
+.ato-value .ato-legend > div:not(:last-child) {
+	padding-right: 16px;
+}
+
+.ato-legend dt {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	white-space: nowrap;
+	color: var(--ato-muted);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.ato-legend dd {
+	margin: 2px 0 0;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.ato-key {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	vertical-align: 0;
+}
+
+.ato-key-left {
+	background: var(--ato-left);
+}
+
+.ato-key-plan {
+	background: color-mix(in srgb, var(--ato-left) 22%, var(--ato-card));
+}
+
+/* what needs action */
+.ato-count {
+	min-width: 22px;
+	padding: 1px 7px;
+	border-radius: 11px;
+	background: var(--ato-track);
+	color: var(--text-color);
+	font-size: 12px;
+	text-align: center;
+}
+
+.ato-acts {
+	display: grid;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ato-act {
+	position: relative;
+	display: grid;
+	width: 100%;
+	gap: 2px;
+	padding-right: 32px !important;
+	padding: 12px 8px 12px 22px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: inherit;
+	text-align: left;
+}
+
+.ato-acts > li + li {
+	border-top: 1px solid var(--ato-line);
+}
+
+.ato-act:hover {
+	background: var(--ato-track);
+}
+
+/* the kind: a small label, its colour only in the dot before the asset */
+.ato-act-kind {
+	color: var(--ato-muted);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.ato-act-kind::before {
+	content: "";
+	position: absolute;
+	top: 17px;
+	left: 8px;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--ato-alert);
+}
+
+.ato-kind-broken::before {
+	background: var(--ato-danger);
+}
+
+.ato-kind-draft::before {
+	background: var(--ato-left);
+}
+
+.ato-kind-ending::before {
+	background: var(--gray-400, #9aa1ab);
+}
+
+.ato-act-name {
+	font-weight: 600;
+}
+
+.ato-act-meta {
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+/* a row / an item that opens a document */
+.ato-chev {
+	color: var(--ato-muted);
+}
+
+.ato-act .ato-chev {
+	position: absolute;
+	top: 50%;
+	right: 10px;
+	transform: translateY(-50%);
+}
+
+.ato-go {
+	width: 28px;
+	padding-left: 0 !important;
+	padding-right: 4px !important;
+}
+
+/* depreciation per month */
+.ato-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.ato-note {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+.ato-note b {
+	color: var(--text-color);
+}
+
+.ato-cols {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	gap: 6px;
+	height: 190px;
+	padding-top: 8px;
+}
+
+.ato-col {
+	display: grid;
+	grid-template-rows: 1fr auto;
+	align-items: end;
+	min-width: 0;
+}
+
+.ato-col-stack {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	height: 100%;
+	min-height: 0;
+}
+
+/* the value over a bar on hover (this month's always) */
+.ato-col-value {
+	padding-bottom: 4px;
+	color: var(--ato-muted);
+	font-size: 11px;
+	text-align: center;
+	white-space: nowrap;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+
+.ato-col:hover .ato-col-value,
+.ato-col.is-now .ato-col-value {
+	opacity: 1;
+}
+
+.ato-col.is-now .ato-col-value {
+	color: var(--text-color);
+	font-weight: 600;
+}
+
+.ato-col-bar {
+	width: min(100%, 26px);
+	min-height: 2px;
+	margin: 0 auto;
+	border-radius: 6px 6px 3px 3px;
+	background: color-mix(in srgb, var(--ato-left) 55%, var(--ato-card));
+	transition: background 0.15s ease;
+}
+
+.ato-col:hover .ato-col-bar {
+	background: var(--ato-left);
+}
+
+.ato-col-bar.is-plan {
+	background: color-mix(in srgb, var(--ato-left) 16%, var(--ato-card));
+}
+
+.ato-col-label {
+	padding-top: 6px;
+	color: var(--ato-muted);
+	font-size: 11px;
+	text-align: center;
+	white-space: nowrap;
+}
+
+.ato-col.is-now .ato-col-label {
+	color: var(--text-color);
+	font-weight: 600;
+}
+
+/* this month: a small dot under its label */
+.ato-col.is-now .ato-col-label::after {
+	content: "";
+	display: block;
+	width: 4px;
+	height: 4px;
+	margin: 3px auto 0;
+	border-radius: 50%;
+	background: var(--ato-left);
+}
+
+/* per category | per branch */
+.ato-split {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.ato-list {
+	display: grid;
+	gap: 14px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ato-line {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.ato-line-name {
+	min-width: 0;
+}
+
+.ato-line-num {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.ato-thin,
+.ato-life {
+	height: 4px;
+	margin: 8px 0 4px;
+	overflow: hidden;
+	border-radius: 2px;
+	background: var(--ato-track);
+}
+
+.ato-thin span {
+	display: block;
+	height: 100%;
+	border-radius: 3px;
+	background: var(--ato-left);
+}
+
+.ato-life span {
+	display: block;
+	height: 100%;
+	border-radius: 2px;
+	background: var(--gray-500, #8d949e);
+}
+
+.ato-line-share {
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+/* the assets */
+.ato-table-wrap {
+	overflow-x: auto;
+}
+
+.ato-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.ato-table th {
+	padding: 8px 10px;
+	border-bottom: 1px solid var(--ato-line);
+	background: var(--ato-track);
+	color: var(--ato-muted);
+	font-size: 12px;
+	font-weight: 500;
+	text-align: left;
+	white-space: nowrap;
+}
+
+.ato-table td {
+	padding: 10px;
+	border-bottom: 1px solid var(--ato-line);
+	vertical-align: middle;
+	white-space: nowrap;
+}
+
+.ato-table tbody tr {
+	cursor: pointer;
+}
+
+.ato-table tbody tr:hover {
+	background: color-mix(in srgb, var(--text-color) 3%, var(--ato-card));
+}
+
+.ato-table .ato-num {
+	text-align: right;
+}
+
+.ato-cell-name,
+.ato-strong {
+	font-weight: 600;
+}
+
+.ato-table .ato-life {
+	width: 120px;
+}
+
+.ato-pill {
+	padding: 2px 9px;
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--ato-ok) 12%, var(--ato-card));
+	color: color-mix(in srgb, var(--ato-ok) 85%, var(--text-color));
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.ato-pill.is-alert {
+	background: color-mix(in srgb, var(--ato-danger) 12%, var(--ato-card));
+	color: var(--ato-danger);
+}
+
+/* the chart's scope under its title */
+.ato-scope {
+	margin-top: -8px;
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+.ato-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	text-decoration: underline;
+	text-decoration-color: var(--ato-line);
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.ato-link:hover {
+	color: var(--ato-left);
+	text-decoration-color: currentColor;
+}
+
+/* an asset's row opened: its depreciation under it */
+.ato-table tr.is-open {
+	background: color-mix(in srgb, var(--text-color) 3%, var(--ato-card));
+}
+
+.ato-table tr.is-open .ato-chev {
+	transform: rotate(90deg);
+}
+
+.ato-chev {
+	transition: transform 0.15s ease;
+}
+
+.ato-table tr.ato-detail {
+	cursor: default;
+}
+
+.ato-table tr.ato-detail:hover {
+	background: transparent;
+}
+
+.ato-table tr.ato-detail > td {
+	padding: 4px 10px 20px;
+	white-space: normal;
+}
+
+.ato-sd {
+	padding: 16px;
+	border-radius: 10px;
+	background: var(--subtle-fg);
+}
+
+.ato-sd-bar {
+	display: flex;
+	height: 6px;
+	overflow: hidden;
+	border-radius: 3px;
+	background: var(--ato-track);
+}
+
+.ato-sd-open {
+	background: var(--gray-500, #8d949e);
+}
+
+.ato-sd-booked {
+	background: var(--ato-used);
+}
+
+.ato-sd-rest {
+	background: var(--ato-left);
+}
+
+.ato-sd-legend {
+	grid-template-columns: repeat(3, max-content);
+	margin: 12px 0 14px;
+}
+
+.ato-sd-legend dd {
+	font-size: 14px;
+}
+
+.ato-sd-cols {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+	gap: 20px;
+}
+
+.ato-sd-title {
+	margin-bottom: 6px;
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+.ato-sd-list {
+	display: grid;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 13px;
+}
+
+.ato-sd-list li {
+	display: grid;
+	grid-template-columns: 90px 110px auto;
+	gap: 10px;
+	white-space: nowrap;
+}
+
+.ato-sd-meta {
+	display: grid;
+	gap: 8px;
+	align-content: start;
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+.ato-sd-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+/* a laptop: the purchase date and the cost left out of the asset table (the cost in an opened row's bar), so
+   the rest fits whole */
+@media (max-width: 1440px) {
+	.ato-table :is(.ato-col-date, .ato-col-gross) {
+		display: none;
+	}
+
+	.ato-table .ato-life {
+		width: 90px;
+	}
+
+	.ato-sd-cols {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+}
+
+/* a laptop / tablet: one column; a phone: the months scroll */
+@media (max-width: 1100px) {
+	.ato-top,
+	.ato-split {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 640px) {
+	.ato-hero {
+		font-size: 32px;
+	}
+
+	/* the book value's figures two by two */
+	.ato-value .ato-legend {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		row-gap: 12px;
+	}
+
+	.ato-value .ato-legend > div:nth-child(odd) {
+		padding-left: 0;
+		border-left: 0;
+	}
+
+	/* the chart's scope on one line: what it counts, not where it is booked */
+	.ato-scope-pl {
+		display: none;
+	}
+
+	/* the branch dropdown the page's width, a 44px target */
+	.ato-branch {
+		width: 100%;
+	}
+
+	.ato-branch select {
+		flex: 1;
+		width: auto;
+		min-height: 44px;
+	}
+
+	.ato-legend {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.ato-cols {
+		overflow-x: auto;
+		grid-auto-columns: 48px;
+	}
+
+	.ato-sd-cols,
+	.ato-sd-legend {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* the value and the assets' condition stacked on the left, what needs action on the right */
+.ato-stack {
+	display: grid;
+	gap: 16px;
+	min-width: 0;
+}
+
+/* the assets' condition: five tiles, each a count; a tile with a list opens it (asset_overview.js) */
+.ato-conds {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.ato-cond {
+	display: grid;
+	gap: 4px;
+	padding: 10px 12px;
+	border: 1px solid var(--ato-line);
+	border-radius: 10px;
+	background: transparent;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ato-cond:hover:not(:disabled) {
+	background: var(--ato-track);
+}
+
+.ato-cond:disabled {
+	cursor: default;
+	opacity: 0.55;
+}
+
+.ato-cond:focus-visible {
+	outline: 2px solid var(--ato-left);
+	outline-offset: 2px;
+}
+
+.ato-cond-label {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--ato-muted);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.ato-cond-label::before {
+	content: "";
+	flex: none;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--ato-ok);
+}
+
+.ato-cond-repair .ato-cond-label::before {
+	background: var(--ato-alert);
+}
+
+.ato-cond-broken .ato-cond-label::before {
+	background: var(--ato-danger);
+}
+
+.ato-cond-ending .ato-cond-label::before {
+	background: var(--gray-400, #9aa1ab);
+}
+
+.ato-cond-draft .ato-cond-label::before {
+	background: var(--ato-left);
+}
+
+.ato-cond-num {
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+/* what needs action: every one, the list scrolling inside the card, about as tall as the column beside it */
+.ato-attn .ato-acts {
+	max-height: 340px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+}
+
+@media (max-width: 1440px) {
+	.ato-conds {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	.ato-conds {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
