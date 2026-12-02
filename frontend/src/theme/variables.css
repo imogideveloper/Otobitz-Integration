@@ -9,21 +9,21 @@ http://ionicframework.com/docs/theming/ */
 	--ion-tab-bar-color-selected: #525252;
 	--ion-tab-bar-background-focused: #e2e2e2;
 
-	/** primary **/
-	--ion-color-primary: #3880ff;
-	--ion-color-primary-rgb: 56, 128, 255;
+	/** primary (OtoXpert blue) **/
+	--ion-color-primary: #0047ba;
+	--ion-color-primary-rgb: 0, 71, 186;
 	--ion-color-primary-contrast: #ffffff;
 	--ion-color-primary-contrast-rgb: 255, 255, 255;
-	--ion-color-primary-shade: #3171e0;
-	--ion-color-primary-tint: #4c8dff;
+	--ion-color-primary-shade: #003ea3;
+	--ion-color-primary-tint: #1a59c2;
 
-	/** secondary **/
-	--ion-color-secondary: #3dc2ff;
-	--ion-color-secondary-rgb: 61, 194, 255;
+	/** secondary (OtoXpert red) **/
+	--ion-color-secondary: #ec1c24;
+	--ion-color-secondary-rgb: 236, 28, 36;
 	--ion-color-secondary-contrast: #ffffff;
 	--ion-color-secondary-contrast-rgb: 255, 255, 255;
-	--ion-color-secondary-shade: #36abe0;
-	--ion-color-secondary-tint: #50c8ff;
+	--ion-color-secondary-shade: #d01921;
+	--ion-color-secondary-tint: #ee333a;
 
 	/** tertiary **/
 	--ion-color-tertiary: #5260ff;

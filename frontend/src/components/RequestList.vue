@@ -1,5 +1,6 @@
 <template>
-	<div class="flex flex-col bg-white rounded mt-5 overflow-auto" v-if="props.items?.length">
+	<!-- Otoexpert: kartu seragam dengan beranda (rounded-xl + border tipis) -->
+	<div class="flex flex-col bg-white rounded-xl border border-gray-100 shadow-sm mt-3 overflow-auto" v-if="props.items?.length">
 		<div
 			class="flex flex-row p-3.5 items-center justify-between border-b cursor-pointer"
 			v-for="link in props.items"
@@ -28,7 +29,7 @@
 			</Button>
 		</router-link>
 	</div>
-	<EmptyState :message="emptyStateMessage || __('You have no requests')" v-else />
+	<EmptyState v-else-if="!props.hideEmptyState" :message="emptyStateMessage || __('You have no requests')" />
 
 	<ion-modal
 		ref="modal"
@@ -47,6 +48,7 @@
 <script setup>
 import { ref, inject } from "vue"
 import { IonModal } from "@ionic/vue"
+import { useRouter } from "vue-router"
 import RequestActionSheet from "@/components/RequestActionSheet.vue"
 
 import {
@@ -58,6 +60,7 @@ import {
 } from "@/data/config/requestSummaryFields"
 
 const __ = inject("$translate")
+const router = useRouter()
 const props = defineProps({
 	component: {
 		type: Object,
@@ -81,6 +84,10 @@ const props = defineProps({
 		type: String,
 		default: "",
 	},
+	hideEmptyState: {
+		type: Boolean,
+		default: false,
+	},
 })
 
 const fieldsMap = {
@@ -95,6 +102,11 @@ const isRequestModalOpen = ref(false)
 const selectedRequest = ref(null)
 
 const openRequestModal = async (request) => {
+	// Otoexpert: lembur tidak punya action sheet HRMS; buka halaman Lembur
+	if (request?.doctype === "Overtime") {
+		router.push({ name: "OvertimeDashboard" })
+		return
+	}
 	selectedRequest.value = request
 	isRequestModalOpen.value = true
 }

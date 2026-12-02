@@ -31,16 +31,32 @@
 				</div>
 			</div>
 
-			<div v-else class="flex h-screen w-screen flex-col justify-center bg-white">
-				<div class="flex flex-col mx-auto gap-3 items-center">
-					<FrappeHRLogo class="h-8 w-8" />
-					<div class="text-3xl font-semibold text-gray-900 text-center">
-						{{ __("Login to Frappe HR") }}
+			<div v-else class="relative flex h-screen w-screen flex-col overflow-hidden bg-white">
+				<!-- Hero -->
+				<div
+					class="relative flex flex-col items-center justify-center pt-16 pb-24 px-8 overflow-hidden shrink-0"
+					style="background: linear-gradient(145deg, #002d5d 0%, #0047ba 65%, #0047ba 100%)"
+				>
+					<div
+						class="absolute -top-10 -left-14 w-56 h-56 rounded-full"
+						style="background: rgba(236, 28, 36, 0.25); filter: blur(50px)"
+					></div>
+					<div
+						class="absolute -bottom-16 -right-10 w-48 h-48 rounded-full"
+						style="background: rgba(255, 255, 255, 0.12); filter: blur(40px)"
+					></div>
+
+					<div class="relative bg-white rounded-2xl shadow-xl px-6 py-4 mb-5">
+						<FrappeHRLogo class="h-7 w-auto" />
+					</div>
+					<div class="relative text-2xl font-bold text-white text-center">
+						{{ __("Welcome back") }}
 					</div>
 				</div>
 
-				<div class="mx-auto mt-10 w-full px-8 sm:w-96">
-					<form v-if="!user_pass_login_disabled.data" class="flex flex-col space-y-4" @submit.prevent="submit">
+				<!-- Form sheet -->
+				<div class="relative flex-1 -mt-10 bg-white rounded-t-[28px] px-8 pt-8 overflow-y-auto">
+					<form v-if="!user_pass_login_disabled.data" class="flex flex-col space-y-4 sm:w-96 sm:mx-auto" @submit.prevent="submit">
 						<Input
 							:label="__('Email')"
 							:placeholder="__('johndoe@mail.com')"
@@ -48,43 +64,50 @@
 							type="text"
 							autocomplete="username"
 						/>
-						<Input
-							:label="__('Password')"
-							type="password"
-							placeholder="••••••"
-							v-model="password"
-							autocomplete="current-password"
-						/>
+						<label class="block">
+							<span class="mb-2 block text-sm leading-4 text-gray-700">{{ __("Password") }}</span>
+							<div class="relative flex items-center">
+								<input
+									:type="showPassword ? 'text' : 'password'"
+									placeholder="••••••"
+									v-model="password"
+									autocomplete="current-password"
+									class="form-input block w-full border-gray-400 placeholder-gray-500 pr-9"
+								/>
+								<button
+									type="button"
+									class="absolute right-2 text-gray-500 hover:text-gray-700"
+									tabindex="-1"
+									@click="showPassword = !showPassword"
+								>
+									<FeatherIcon :name="showPassword ? 'eye-off' : 'eye'" class="h-4 w-4" />
+								</button>
+							</div>
+						</label>
 						<ErrorMessage :message="errorMessage" />
 						<Button
 							:loading="session.login.loading"
 							variant="solid"
-							class="disabled:bg-gray-700 disabled:text-white !mt-6"
+							class="!bg-[#0047BA] hover:!bg-[#003ea3] disabled:bg-gray-700 disabled:text-white !mt-6"
 						>
 							{{ __("Login") }}
 						</Button>
-						<div class="text-center mt-4">
-							<router-link
-								:to="{ name: 'ForgotPassword', query: email ? { email } : {} }"
-								class="text-sm text-gray-600 hover:text-gray-900 underline"
-							>
-								{{ __("Forgot Password?") }}
-							</router-link>
-						</div>
 					</form>
 
 					<template v-if="authProviders.data?.length">
-						<div v-if="!user_pass_login_disabled.data" class="text-center text-sm text-gray-600 my-4">or</div>
-						<div class="space-y-4">
-							<a
-								v-for="provider in authProviders.data"
-								:key="provider.name"
-								class="flex items-center justify-center gap-2 transition-colors focus:outline-none text-gray-800 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 focus-visible:ring focus-visible:ring-gray-400 h-7 text-base p-2 rounded"
-								:href="provider.auth_url"
-							>
-								<img class="h-4 w-4" :src="provider.icon" :alt="provider.provider_name" />
-								<span>Login with {{ provider.provider_name }}</span>
-							</a>
+						<div class="sm:w-96 sm:mx-auto">
+							<div v-if="!user_pass_login_disabled.data" class="text-center text-sm text-gray-600 my-4">or</div>
+							<div class="space-y-4">
+								<a
+									v-for="provider in authProviders.data"
+									:key="provider.name"
+									class="flex items-center justify-center gap-2 transition-colors focus:outline-none text-gray-800 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 focus-visible:ring focus-visible:ring-gray-400 h-7 text-base p-2 rounded"
+									:href="provider.auth_url"
+								>
+									<img class="h-4 w-4" :src="provider.icon" :alt="provider.provider_name" />
+									<span>Login with {{ provider.provider_name }}</span>
+								</a>
+							</div>
 						</div>
 					</template>
 
@@ -126,12 +149,13 @@
 <script setup>
 import { IonPage, IonContent } from "@ionic/vue"
 import { inject, reactive, ref } from "vue"
-import { Input, Button, ErrorMessage, Dialog, createResource } from "frappe-ui"
+import { Input, Button, ErrorMessage, Dialog, FeatherIcon, createResource } from "frappe-ui"
 
 import FrappeHRLogo from "@/components/icons/FrappeHRLogo.vue"
 
 const email = ref(null)
 const password = ref(null)
+const showPassword = ref(false)
 const errorMessage = ref("")
 
 const resetPassword = reactive({

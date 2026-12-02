@@ -1,17 +1,17 @@
 <template>
 	<div class="flex flex-col gap-5 w-full">
 		<div class="flex flex-row justify-between items-center">
-			<div class="text-lg text-gray-800 font-bold">{{ __("Upcoming Holidays") }}</div>
+			<div class="text-base text-gray-900 font-semibold">{{ __("Upcoming Holidays") }}</div>
 			<div
 				v-if="holidays?.data?.length"
 				id="open-holiday-list"
-				class="text-sm text-gray-800 font-semibold cursor-pointer underline underline-offset-2"
+				class="text-sm text-[#0047BA] cursor-pointer"
 			>
 				{{ __("View All") }}
 			</div>
 		</div>
 
-		<div class="flex flex-col bg-white rounded" v-if="upcomingHolidays?.length">
+		<div class="flex flex-col bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden" v-if="upcomingHolidays?.length">
 			<div
 				class="flex flex-row flex-start p-4 items-center justify-between border-b"
 				v-for="holiday in upcomingHolidays"
@@ -78,11 +78,10 @@ const employee = inject("$employee")
 const dayjs = inject("$dayjs")
 const __ = inject("$translate")
 
+// Otoexpert: pakai API imogi_payroll karena role Employee tidak bisa membaca Holiday List
+// (hrms.api.get_holidays_for_employee -> PermissionError -> "tidak ada libur mendatang")
 const holidays = createResource({
-	url: "hrms.api.get_holidays_for_employee",
-	params: {
-		employee: employee.data.name,
-	},
+	url: "imogi_payroll.api.mobile.get_my_holidays",
 	auto: true,
 	transform: (data) => {
 		return data.map((holiday) => {

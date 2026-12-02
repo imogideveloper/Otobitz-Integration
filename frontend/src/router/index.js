@@ -45,7 +45,18 @@ const routes = [
 				name: "SalarySlipsDashboard",
 				component: () => import("@/views/salary_slip/Dashboard.vue"),
 			},
+			// Otoexpert: tab Lembur (plan-hrms-mobile-ui.md)
+			{
+				path: "/dashboard/overtime",
+				name: "OvertimeDashboard",
+				component: () => import("@/views/overtime/Dashboard.vue"),
+			},
 		],
+	},
+	{
+		path: "/overtime/new",
+		name: "OvertimeFormView",
+		component: () => import("@/views/overtime/Form.vue"),
 	},
 	{
 		path: "/login",

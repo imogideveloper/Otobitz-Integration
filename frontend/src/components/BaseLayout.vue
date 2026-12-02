@@ -2,11 +2,12 @@
 	<ion-page>
 		<ion-header class="ion-no-border">
 			<div class="w-full sm:w-96">
-				<div class="flex flex-col bg-white shadow-sm p-4">
+				<div class="flex flex-col bg-white shadow-sm p-4 border-b-2 border-[#0047BA]/10">
 					<div class="flex flex-row justify-between items-center">
 						<div class="flex flex-row items-center gap-2">
-							<h2 class="text-xl font-bold text-gray-900">
-								{{ props.pageTitle || __("Frappe HR") }}
+							<FrappeHRLogo v-if="!props.pageTitle" class="h-7 w-auto" />
+							<h2 v-else class="text-xl font-bold text-gray-900">
+								{{ props.pageTitle }}
 							</h2>
 						</div>
 						<div class="flex flex-row items-center gap-3 ml-auto">
@@ -16,10 +17,10 @@
 								class="flex flex-col items-center"
 							>
 								<span class="relative inline-block" @click="navigate">
-									<FeatherIcon name="bell" class="h-6 w-6" />
+									<FeatherIcon name="bell" class="h-6 w-6 text-[#0047BA]" />
 									<span
 										v-if="unreadNotificationsCount.data"
-										class="absolute top-0 right-0.5 inline-block w-2 h-2 bg-red-600 rounded-full border border-white"
+										class="absolute top-0 right-0.5 inline-block w-2 h-2 bg-[#EC1C24] rounded-full border border-white"
 									>
 									</span>
 								</span>
@@ -53,6 +54,7 @@ import { IonHeader, IonContent, IonPage } from "@ionic/vue"
 import { FeatherIcon, Avatar } from "frappe-ui"
 
 import { unreadNotificationsCount } from "@/data/notifications"
+import FrappeHRLogo from "@/components/icons/FrappeHRLogo.vue"
 
 import { inject } from "vue"
 

@@ -20,5 +20,13 @@ onMounted(() => {
 	window?.frappePushNotification?.onMessage((payload) => {
 		showNotification(payload)
 	})
+
+	const splashScreen = document.getElementById("splash-screen")
+	if (splashScreen) {
+		setTimeout(() => {
+			splashScreen.classList.add("hide")
+			setTimeout(() => splashScreen.remove(), 500)
+		}, 700)
+	}
 })
 </script>

@@ -6,13 +6,163 @@
 			name="viewport"
 			content="width=device-width, initial-scale=1.0, viewport-fit=cover maximum-scale=1.0, user-scalable=no"
 		/>
-		<title>Frappe HR</title>
+		<title>HRXpert</title>
 
 		<meta name="apple-mobile-web-app-capable" content="yes" />
-		<meta name="apple-mobile-web-app-title" content="Frappe HR" />
+		<meta name="apple-mobile-web-app-title" content="HRXpert" />
 		<meta name="apple-mobile-web-app-status-bar-style" content="white" />
 		<!-- required for setting the status bar bg as white -->
-		<meta name="theme-color" content="#fff" />
+		<meta name="theme-color" content="#0047BA" />
+
+		<style>
+			/* ===== SPLASH SCREEN ===== */
+			#splash-screen {
+				position: fixed;
+				inset: 0;
+				z-index: 99999;
+				background: linear-gradient(160deg, #002d5d 0%, #0047ba 55%, #0047ba 100%);
+				background-size: 200% 200%;
+				animation: splash-bg-shift 4s ease infinite;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				overflow: hidden;
+				transition: opacity 0.5s ease;
+			}
+
+			#splash-screen .splash-glow {
+				position: absolute;
+				width: 480px;
+				height: 480px;
+				border-radius: 50%;
+				background: radial-gradient(circle, rgba(236, 28, 36, 0.35) 0%, rgba(236, 28, 36, 0) 70%);
+				animation: splash-glow-pulse 2.4s ease-in-out infinite;
+			}
+
+			#splash-screen .splash-center {
+				position: relative;
+				z-index: 1;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 36px;
+			}
+
+			#splash-screen .splash-logo-card {
+				width: 240px;
+				padding: 22px 28px;
+				background: #ffffff;
+				border-radius: 20px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+				animation: splash-logo-drop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+			}
+
+			#splash-screen .splash-logo-card img {
+				width: 100%;
+				height: auto;
+				object-fit: contain;
+				animation: splash-logo-breathe 2.2s ease-in-out 0.9s infinite;
+			}
+
+			#splash-screen .spinner-ring-wrap {
+				position: relative;
+				width: 44px;
+				height: 44px;
+				animation: splash-logo-drop 0.9s 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+			}
+
+			#splash-screen .spinner-ring {
+				position: absolute;
+				inset: 0;
+				border-radius: 50%;
+				border: 3px solid transparent;
+				border-top-color: #ffffff;
+				border-right-color: rgba(236, 28, 36, 0.9);
+				animation: splash-spin 1s linear infinite;
+			}
+
+			#splash-screen .spinner-ring.reverse {
+				inset: 8px;
+				border-top-color: transparent;
+				border-right-color: transparent;
+				border-bottom-color: #ffffff;
+				border-left-color: rgba(255, 255, 255, 0.5);
+				animation: splash-spin-reverse 1.4s linear infinite;
+			}
+
+			#splash-screen.hide {
+				opacity: 0;
+				pointer-events: none;
+			}
+
+			@keyframes splash-bg-shift {
+				0% {
+					background-position: 0% 0%;
+				}
+				50% {
+					background-position: 100% 100%;
+				}
+				100% {
+					background-position: 0% 0%;
+				}
+			}
+
+			@keyframes splash-glow-pulse {
+				0%, 100% {
+					transform: scale(0.85);
+					opacity: 0.6;
+				}
+				50% {
+					transform: scale(1.1);
+					opacity: 1;
+				}
+			}
+
+			@keyframes splash-spin {
+				from {
+					transform: rotate(0deg);
+				}
+				to {
+					transform: rotate(360deg);
+				}
+			}
+
+			@keyframes splash-spin-reverse {
+				from {
+					transform: rotate(360deg);
+				}
+				to {
+					transform: rotate(0deg);
+				}
+			}
+
+			@keyframes splash-logo-drop {
+				0% {
+					opacity: 0;
+					transform: scale(0.3) rotate(-120deg) translateY(-40px);
+				}
+				60% {
+					opacity: 1;
+					transform: scale(1.12) rotate(8deg) translateY(4px);
+				}
+				100% {
+					opacity: 1;
+					transform: scale(1) rotate(0deg) translateY(0);
+				}
+			}
+
+			@keyframes splash-logo-breathe {
+				0%, 100% {
+					transform: scale(1);
+				}
+				50% {
+					transform: scale(1.05);
+				}
+			}
+		</style>
 
 		<!-- PWA -->
 		<link
@@ -25,159 +175,21 @@
 			rel="apple-touch-icon"
 			href="/assets/hrms/manifest/apple-icon-180.png"
 		/>
-
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-2048-2732.jpg"
-			media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-2732-2048.jpg"
-			media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-1668-2388.jpg"
-			media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-2388-1668.jpg"
-			media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-1536-2048.jpg"
-			media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-2048-1536.jpg"
-			media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-1668-2224.jpg"
-			media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-2224-1668.jpg"
-			media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-1620-2160.jpg"
-			media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-2160-1620.jpg"
-			media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-1290-2796.jpg"
-			media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-2796-1290.jpg"
-			media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-1179-2556.jpg"
-			media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-2556-1179.jpg"
-			media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-1284-2778.jpg"
-			media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-2778-1284.jpg"
-			media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-1170-2532.jpg"
-			media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-2532-1170.jpg"
-			media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-1125-2436.jpg"
-			media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-2436-1125.jpg"
-			media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-1242-2688.jpg"
-			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-2688-1242.jpg"
-			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-828-1792.jpg"
-			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-1792-828.jpg"
-			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-1242-2208.jpg"
-			media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-2208-1242.jpg"
-			media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-750-1334.jpg"
-			media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-1334-750.jpg"
-			media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-640-1136.jpg"
-			media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
-		/>
-		<link
-			rel="apple-touch-startup-image"
-			href="/assets/hrms/manifest/apple-splash-1136-640.jpg"
-			media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
-		/>
 	</head>
 	<body class="antialiased">
+		<div id="splash-screen">
+			<div class="splash-glow"></div>
+			<div class="splash-center">
+				<div class="splash-logo-card">
+					<img src="/assets/hrms/manifest/otoxpert-logo-full.png" alt="OtoXpert" />
+				</div>
+				<div class="spinner-ring-wrap">
+					<div class="spinner-ring"></div>
+					<div class="spinner-ring reverse"></div>
+				</div>
+			</div>
+		</div>
+
 		<div id="app"></div>
 		<div id="modals"></div>
 		<div id="popovers"></div>
@@ -187,6 +199,19 @@
 			window.site_name = '{{ site_name }}'
 			if (!window.frappe) window.frappe = {}
 			frappe.boot = {{ boot }}
+
+			// Failsafe: remove splash if app takes too long to mount
+			window.addEventListener("load", function () {
+				setTimeout(function () {
+					var splash = document.getElementById("splash-screen")
+					if (splash) {
+						splash.classList.add("hide")
+						setTimeout(function () {
+							splash.remove()
+						}, 500)
+					}
+				}, 2500)
+			})
 		</script>
 
 		<script type="module" src="/src/main.js"></script>

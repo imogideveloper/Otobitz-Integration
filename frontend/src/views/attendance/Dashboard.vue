@@ -1,48 +1,24 @@
 <template>
 	<BaseLayout :pageTitle="__('Attendance')">
 		<template #body>
-			<div class="flex flex-col mt-7 mb-7 p-4 gap-7">
-				<AttendanceCalendar />
+			<!-- Otoexpert: kalender dari jam absen + riwayat; bagian Shift dihapus karena Otoexpert
+			     hanya punya satu jadwal kerja (rute Shift tetap ada). Lihat plan-hrms-mobile-ui.md -->
+			<div class="flex flex-col mt-7 mb-7 p-4 gap-5">
+				<MonthAttendance />
 				<div class="w-full">
 					<router-link :to="{ name: 'AttendanceRequestFormView' }" v-slot="{ navigate }">
-						<Button @click="navigate" variant="solid" class="w-full py-5 text-base">
+						<Button @click="navigate" variant="solid" class="w-full py-5 text-base !bg-[#0047BA] hover:!bg-[#003ea3]">
 							{{ __("Request Attendance") }}
 						</Button>
 					</router-link>
 				</div>
 				<div>
-					<div class="text-lg text-gray-800 font-bold">{{ __("Recent Attendance Requests") }}</div>
+					<div class="text-base text-gray-900 font-semibold">{{ __("Recent Attendance Requests") }}</div>
 					<RequestList
 						:component="markRaw(AttendanceRequestItem)"
 						:items="myAttendanceRequests?.data?.slice(0, 5)"
 						:addListButton="true"
 						:listButtonRoute="__('AttendanceRequestListView')"
-					/>
-				</div>
-				<div>
-					<div class="text-lg text-gray-800 font-bold">{{ __("Upcoming Shifts") }}</div>
-					<RequestList
-						:component="markRaw(ShiftAssignmentItem)"
-						:items="upcomingShifts"
-						:addListButton="true"
-						listButtonRoute="ShiftAssignmentListView"
-						:emptyStateMessage="__('You have no upcoming shifts')"
-					/>
-				</div>
-				<div class="w-full">
-					<router-link :to="{ name: 'ShiftRequestFormView' }" v-slot="{ navigate }">
-						<Button @click="navigate" variant="solid" class="w-full py-5 text-base">
-							{{ __("Request a Shift") }}
-						</Button>
-					</router-link>
-				</div>
-				<div>
-					<div class="text-lg text-gray-800 font-bold">{{ __("Recent Shift Requests") }}</div>
-					<RequestList
-						:component="markRaw(ShiftRequestItem)"
-						:items="myShiftRequests?.data?.slice(0, 5)"
-						:addListButton="true"
-						listButtonRoute="ShiftRequestListView"
 					/>
 				</div>
 			</div>
@@ -60,6 +36,7 @@ import ShiftRequestItem from "@/components/ShiftRequestItem.vue"
 import ShiftAssignmentItem from "@/components/ShiftAssignmentItem.vue"
 import RequestList from "@/components/RequestList.vue"
 import AttendanceCalendar from "@/components/AttendanceCalendar.vue"
+import MonthAttendance from "@/components/MonthAttendance.vue"
 
 import {
 	getShiftDates,

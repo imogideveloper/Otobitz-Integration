@@ -36,14 +36,10 @@ export const myLeaves = createResource({
 	},
 })
 
+// Otoexpert: workflow cuti 2 tingkat (atasan -> HR). Atasan melihat Pending Atasan miliknya,
+// HR Manager melihat semua Pending HR (imogi_payroll.api.mobile.get_team_leaves)
 export const teamLeaves = createResource({
-	url: "hrms.api.get_leave_applications",
-	params: {
-		employee: employeeResource.data.name,
-		approver_id: employeeResource.data.user_id,
-		for_approval: 1,
-		limit: 10,
-	},
+	url: "imogi_payroll.api.mobile.get_team_leaves",
 	auto: true,
 	cache: "hrms:team_leaves",
 	transform(data) {
@@ -57,12 +53,15 @@ export const leaveBalance = createResource({
 	cache: "hrms:leave_balance",
 	transform: (data) => {
 		// Calculate balance percentage for each leave type
+		// Otoexpert: Cuti Reguler (cuti tahunan) selalu kartu pertama, cuti khusus menyusul
 		return Object.fromEntries(
-			Object.entries(data).map(([leave_type, allocation]) => {
-				allocation.balance_percentage =
-					(allocation.balance_leaves / allocation.allocated_leaves) * 100
-				return [leave_type, allocation]
-			})
+			Object.entries(data)
+				.sort(([a], [b]) => (b === "Cuti Reguler") - (a === "Cuti Reguler"))
+				.map(([leave_type, allocation]) => {
+					allocation.balance_percentage =
+						(allocation.balance_leaves / allocation.allocated_leaves) * 100
+					return [leave_type, allocation]
+				})
 		)
 	},
 })

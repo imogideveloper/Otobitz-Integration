@@ -54,13 +54,14 @@
 						}"
 					/>
 				</div>
-				<h2 v-else class="text-2xl font-semibold text-gray-900">
+				<h2 v-else class="text-xl font-semibold text-gray-900">
 					{{ __('New {0}', [__(doctype)], props.doctype) }}
 				</h2>
 			</header>
 
 			<!-- Form -->
-			<div class="bg-white grow overflow-y-auto">
+			<!-- Otoexpert: latar abu muda + kolom isian di dalam kartu putih (plan-hrms-mobile-ui.md) -->
+			<div class="bg-gray-50 grow overflow-y-auto">
 				<!-- Tabs -->
 				<template v-if="tabbedView">
 					<div
@@ -134,7 +135,7 @@
 					</template>
 				</template>
 
-				<div class="flex flex-col space-y-4 p-4" v-else>
+				<div class="flex flex-col space-y-4 m-4 p-4 bg-white rounded-xl border border-gray-100 shadow-sm" v-else>
 					<FormField
 						v-for="field in props.fields"
 						:key="field.name"
@@ -204,8 +205,8 @@
 				/>
 
 				<Button
-					class="w-full rounded py-5 text-base disabled:bg-gray-700 disabled:text-white"
-					:class="formButton === 'Cancel' ? 'shadow' : ''"
+					class="w-full rounded-lg py-5 text-base disabled:bg-gray-700 disabled:text-white"
+					:class="formButton === 'Cancel' ? 'shadow' : '!bg-[#0047BA] hover:!bg-[#003ea3]'"
 					@click="formButton === 'Save' ? saveForm() : submitOrCancelForm()"
 					:variant="formButton === 'Cancel' ? 'subtle' : 'solid'"
 					:loading="

@@ -9,9 +9,9 @@
 			:tab="item.title"
 			:href="item.route"
 			:class="[
-				'bg-white text-xs space-y-1.5 !hover:border-gray-300 !hover:text-gray-700 transition active:scale-95',
+				'bg-white text-xs space-y-1.5 !hover:border-gray-300 !hover:text-[#0047BA] transition active:scale-95',
 				route.path === item.route
-					? 'border-gray-900 text-gray-800 font-semibold'
+					? 'border-[#0047BA] text-[#0047BA] font-semibold'
 					: 'text-gray-600 font-normal',
 			]"
 		>
@@ -31,6 +31,7 @@ import LeaveIcon from "@/components/icons/LeaveIcon.vue"
 import ExpenseIcon from "@/components/icons/ExpenseIcon.vue"
 import SalaryIcon from "@/components/icons/SalaryIcon.vue"
 import AttendanceIcon from "@/components/icons/AttendanceIcon.vue"
+import OvertimeIcon from "@/components/icons/OvertimeIcon.vue"
 import { inject } from "vue"
 
 const __ = inject("$translate")
@@ -53,10 +54,11 @@ const tabItems = [
 		title: __("Leaves"),
 		route: "/dashboard/leaves",
 	},
+	// Otoexpert: tab Expenses diganti Lembur (plan-hrms-mobile-ui.md); rute expense-claims tetap ada
 	{
-		icon: ExpenseIcon,
-		title: __("Expenses"),
-		route: "/dashboard/expense-claims",
+		icon: OvertimeIcon,
+		title: __("Overtime"),
+		route: "/dashboard/overtime",
 	},
 	{
 		icon: SalaryIcon,

@@ -143,6 +143,10 @@ function markAsRead(name) {
 }
 
 function getItemRoute(item) {
+	// Otoexpert: lembur tidak punya halaman detail di app; buka tab Lembur (plan-hrms-mobile-ui.md)
+	if (["Overtime", "Imogi Payroll Overtime"].includes(item.reference_document_type)) {
+		return { name: "OvertimeDashboard" }
+	}
 	return {
 		name: `${item.reference_document_type.replace(/\s+/g, "")}DetailView`,
 		params: { id: item.reference_document_name },

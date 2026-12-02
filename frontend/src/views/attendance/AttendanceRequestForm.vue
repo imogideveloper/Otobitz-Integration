@@ -42,7 +42,8 @@ const formFields = createResource({
 	transform(data) {
 		if (props.id) return data
 		return data.filter(
-			(field) => !["employee", "employee_name", "status", "company"].includes(field.fieldname)
+			// Otoexpert: department dan shift juga disembunyikan (diisi dari data karyawan; hanya satu jadwal kerja)
+			(field) => !["employee", "employee_name", "status", "company", "department", "shift"].includes(field.fieldname)
 		)
 	},
 })

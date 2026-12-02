@@ -3,24 +3,53 @@
 		<ion-content :fullscreen="true">
 			<FormView
 				v-if="formFields.data"
+				:key="formKey"
 				doctype="Leave Application"
 				v-model="leaveApplication"
 				:isSubmittable="true"
 				:fields="formFields.data"
 				:id="props.id"
 				:showAttachmentView="true"
+				:showFormButton="!showApprovalActions"
 				@validateForm="validateForm"
-			/>
+			>
+				<!-- Otoexpert: atasan menyetujui/menolak dengan satu tombol (imogi_payroll.api.mobile.act_on_leave) -->
+				<template #formButton>
+					<div class="flex gap-3">
+						<Button
+							class="flex-1 py-5 text-base"
+							variant="subtle"
+							theme="red"
+							:loading="leaveAction.loading && pendingAction === 'reject'"
+							:disabled="leaveAction.loading"
+							@click="actOnLeave('reject')"
+						>
+							{{ __("Reject") }}
+						</Button>
+						<Button
+							class="flex-1 py-5 text-base !bg-[#0047BA] hover:!bg-[#003ea3]"
+							variant="solid"
+							:loading="leaveAction.loading && pendingAction === 'approve'"
+							:disabled="leaveAction.loading"
+							@click="actOnLeave('approve')"
+						>
+							{{ __("Approve") }}
+						</Button>
+					</div>
+				</template>
+			</FormView>
 		</ion-content>
 	</ion-page>
 </template>
 
 <script setup>
 import { IonPage, IonContent } from "@ionic/vue"
-import { createResource } from "frappe-ui"
-import { ref, watch, inject, nextTick } from "vue"
+import { createResource, Button, toast } from "frappe-ui"
+import { ref, watch, inject, nextTick, computed } from "vue"
 
 import FormView from "@/components/FormView.vue"
+import { myLeaves, teamLeaves } from "@/data/leaves"
+import { userResource } from "@/data/user"
 
 const dayjs = inject("$dayjs")
 const __ = inject("$translate")
@@ -38,6 +67,56 @@ const currEmployee = ref(sessionEmployee.data.name)
 
 // reactive object to store form data
 const leaveApplication = ref({})
+
+// Otoexpert: tombol Setujui/Tolak untuk atasan (leave_approver) pada cuti orang lain yang masih Open
+const formKey = ref(0)
+const pendingAction = ref(null)
+// Workflow 2 tingkat: Pending Atasan -> atasan (leave_approver), Pending HR -> HR Manager.
+// Server (apply_workflow) tetap memeriksa ulang; ini hanya menentukan tombol tampil atau tidak.
+const isHRManager = computed(() => (userResource.data?.roles || []).includes("HR Manager"))
+const showApprovalActions = computed(() => {
+	const leave = leaveApplication.value
+	if (!props.id || leave.docstatus !== 0 || leave.status !== "Open") return false
+	if (leave.employee === sessionEmployee.data.name) return false
+	const isApprover = leave.leave_approver === sessionEmployee.data.user_id
+	if (leave.workflow_state === "Pending HR") return isHRManager.value
+	if (leave.workflow_state === "Pending Atasan") return isApprover || (!leave.leave_approver && isHRManager.value)
+	return isApprover // tanpa workflow
+})
+const leaveAction = createResource({
+	url: "imogi_payroll.api.mobile.act_on_leave",
+	onSuccess(data) {
+		toast({
+			title: __("Success"),
+			text:
+				data.workflow_state === "Pending HR"
+					? __("Leave approved, forwarded to HR")
+					: data.status === "Approved"
+						? __("Leave approved")
+						: __("Leave rejected"),
+			icon: "check-circle",
+			position: "bottom-center",
+			iconClasses: "text-green-500",
+		})
+		teamLeaves.reload()
+		myLeaves.reload()
+		formKey.value++ // muat ulang dokumen: status di header jadi Approved/Rejected
+	},
+	onError(error) {
+		toast({
+			title: __("Error"),
+			text: error.messages?.[0] || error.message,
+			icon: "alert-circle",
+			position: "bottom-center",
+			iconClasses: "text-red-500",
+		})
+	},
+})
+function actOnLeave(action) {
+	if (action === "reject" && !window.confirm(__("Reject this leave application?"))) return
+	pendingAction.value = action
+	leaveAction.submit({ name: props.id, action })
+}
 
 // For existing docs, watchers fire during initial data population from the DB.
 // This flag prevents setLeaveBalance() from overwriting the stored
