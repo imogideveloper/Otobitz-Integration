@@ -17,6 +17,7 @@ from contextlib import contextmanager
 import frappe
 from erpnext.controllers.accounts_controller import get_taxes_and_charges
 from frappe.utils import cint, flt, getdate
+from otobitz_integration.purchase_order import submit_approved
 
 _MONTH_NAMES = [
 	"", "Januari", "Februari", "Maret", "April", "Mei", "Juni",
@@ -604,7 +605,8 @@ def create_purchase_order(
 		po.extend("taxes", get_taxes_and_charges("Purchase Taxes and Charges Template", taxes_and_charges_template))
 
 	po.insert(ignore_permissions=True, ignore_mandatory=True)
-	po.submit()
+	# approved at once, no approver asked (like Odoo's OdooBot POs)
+	submit_approved(po)
 	# This integration never creates a Purchase Receipt or Purchase Invoice
 	# for these (OtoBitz owns that process) - left alone, ERPNext's own
 	# per_received/per_billed status logic would leave every single one of

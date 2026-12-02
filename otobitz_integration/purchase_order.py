@@ -97,12 +97,44 @@ def track_on_submit(po, method=None):
 	real workflow transition (track() already logged it) isn't double
 	logged.
 	"""
+	# imogi_finance approval: approved at once on submit (synced PO / no approver for its amount)
+	if po.get("approval_status") == "Approved":
+		stamp_confirmation_date(po)
 	if not po.workflow_state or frappe.db.exists("PO Approval History", {"parent": po.name, "parenttype": "Purchase Order"}):
 		return
 	role = frappe.db.get_value("Workflow Transition", {"parent": WF, "next_state": po.workflow_state}, "allowed")
 	_child("PO Approval History", po, "custom_approval_history", role=role, user=frappe.session.user, date=now_datetime(), state=po.workflow_state)
 	if po.workflow_state == "Approved" and not po.custom_confirmation_date:
 		frappe.db.set_value("Purchase Order", po.name, "custom_confirmation_date", now_datetime(), update_modified=False)
+
+
+def submit_approved(po):
+	"""Submit a PO synced from OtoBitz, approved at once - like Odoo's OdooBot POs, no approver is asked (no
+	ToDo, no e-mail). imogi_finance's purchase_approval.start (before_submit) would route it to the Approval
+	Setting's approver; it is swapped for this submit only. Without imogi_finance: a plain submit."""
+	try:
+		from imogi_finance import purchase_approval
+	except ImportError:
+		po.submit()
+		return
+	start = purchase_approval.start
+	purchase_approval.start = _approved_at_once
+	try:
+		po.submit()
+	finally:
+		purchase_approval.start = start
+
+
+def _approved_at_once(po, method=None):
+	po.current_level = 0
+	po.approval_status = "Approved"
+
+
+def stamp_confirmation_date(po, method=None):
+	"""Confirmation Date = when the PO is approved (imogi_finance approval.approve -> on_approved; synced POs:
+	track_on_submit). Fill-only-if-empty."""
+	if not po.get("custom_confirmation_date"):
+		po.db_set("custom_confirmation_date", now_datetime(), update_modified=False)
 
 
 def on_payment_entry(pe, method=None):

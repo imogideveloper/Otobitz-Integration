@@ -215,7 +215,9 @@ doc_events = {
 		"autoname": "otobitz_integration.purchase_order.set_branch_naming_series",
 		"validate": ["otobitz_integration.purchase_order.track", "otobitz_integration.uom_rounding.round_stock_qty"],
 		"before_update_after_submit": "otobitz_integration.purchase_order.track",
-		"on_submit": "otobitz_integration.purchase_order.track_on_submit"
+		"on_submit": "otobitz_integration.purchase_order.track_on_submit",
+		# approved by its Approval Setting approver (imogi_finance approval.approve)
+		"on_approved": "otobitz_integration.purchase_order.stamp_confirmation_date"
 	},
 	"Journal Entry": {
 		"autoname": "otobitz_integration.journal_entry.set_branch_naming_series",
@@ -276,6 +278,8 @@ after_migrate = [
 	"otobitz_integration.financial_sidebar.ensure_pl_per_cost_center_link",
 	# Assets sidebar: Dashboard opens the "Aset Tetap" page (seperti situs auto_trust)
 	"otobitz_integration.asset_sidebar.relink_asset_dashboard",
+	# PO / PI Approval Workflow: status submitted dihitung ERPNext sendiri, tidak dipaksa workflow (approve PO/PI yang sudah ditagih/dibayar)
+	"otobitz_integration.workflow_status_fix.drop_forced_status",
 ]
 
 # Fixtures
