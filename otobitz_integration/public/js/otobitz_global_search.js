@@ -26,6 +26,10 @@
 // need more than this box's scope today.
 (function () {
 	if (!frappe.views || !frappe.views.ListView) return;
+	// imogi_finance (version-16 from 6068988) ships its own list search bar (list_search_bar.js): two
+	// boxes on every list. This one is the site's (as prod), so imogi's stands down - its own guard flag,
+	// set here first (app_include_js follows apps.txt: otobitz_integration loads before imogi_finance).
+	frappe.views.ListView.prototype._imf_search_bar = true;
 
 	// Every fieldtype that can actually show up as a list view header column
 	// (frappe.model.no_value_type - layout-only types like Section Break -
