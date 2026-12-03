@@ -858,3 +858,54 @@ body .form-footer {
 [data-page-route="Asset"] .form-column > form > .frappe-control:is([data-fieldtype="Currency"], [data-fieldtype="Float"], [data-fieldtype="Int"], [data-fieldtype="Percent"]) .control-input-wrapper {
 	max-width: 210px;
 }
+
+/* List pager "1-20 / 46 ‹ ›" (otobitz_list_pager.js, port dari Auto Trust 2026-12-04) */
+.at-pager {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	margin-left: 8px;
+	white-space: nowrap;
+}
+
+.at-pager-range {
+	padding: 0 6px;
+	color: var(--text-muted);
+	font-size: var(--text-md, 13px);
+	font-variant-numeric: tabular-nums;
+}
+
+.at-pager .btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	padding: 0;
+}
+
+.at-pager .btn:disabled {
+	opacity: 0.4;
+}
+
+.at-pager.at-pager-single .btn {
+	display: none;
+}
+
+.at-pager-range {
+	cursor: pointer;
+	border-radius: 4px;
+}
+
+.at-pager-range:hover {
+	background: var(--control-bg);
+	color: var(--text-color);
+}
+
+.at-pager .at-pager-input {
+	height: 28px;
+	padding: 0 6px;
+	font-size: var(--text-md, 13px);
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+}

@@ -26,7 +26,7 @@ required_apps = ["frappe/erpnext"]
 
 # include js, css files in header of desk.html
 app_include_css = [
-	"/assets/otobitz_integration/css/desk.css?v=34",
+	"/assets/otobitz_integration/css/desk.css?v=35",
 	"/assets/otobitz_integration/css/otobitz_report_financial.css?v=16",
 ]
 # The query string is a manual cache-buster: app_include_js isn't routed
@@ -41,6 +41,7 @@ app_include_js = [
 	"/assets/otobitz_integration/js/otobitz_group_by.js?v=12",
 	"/assets/otobitz_integration/js/otobitz_favorites.js?v=2",
 	"/assets/otobitz_integration/js/otobitz_list_page_length.js?v=1",
+	"/assets/otobitz_integration/js/otobitz_list_pager.js?v=1",
 	"/assets/otobitz_integration/js/otobitz_list_hscroll.js?v=1",
 	"/assets/otobitz_integration/js/otobitz_switch_check.js?v=9",
 	"/assets/otobitz_integration/js/otobitz_global_search.js?v=19",
