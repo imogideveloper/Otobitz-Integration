@@ -30,7 +30,8 @@ def track(doc, method=None):
 	"""Append Approval History row when workflow_state changes - mirrors
 	purchase_order.track(). Matrix rows are added manually per document;
 	their approval_status is driven by approval.apply_approval_action."""
-	if not doc.workflow_state:
+	# get(): prod has no PI workflow, so no workflow_state field - attribute access crashed every PI save (2026-12-03)
+	if not doc.get("workflow_state"):
 		return
 	before = doc.get_doc_before_save()
 	old = before.workflow_state if before else None
