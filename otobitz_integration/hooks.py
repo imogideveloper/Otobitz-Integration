@@ -225,7 +225,11 @@ doc_events = {
 	},
 	"Payment Entry": {
 		"autoname": "otobitz_integration.payment_entry.set_branch_naming_series",
-		"validate": "otobitz_integration.payment_entry.set_branch_cash_account",
+		"validate": [
+			"otobitz_integration.payment_entry.set_branch_cash_account",
+			# ID Customer of a payment from a Customer (no fetch_from on party: a Supplier has no such column)
+			"otobitz_integration.payment_entry.fill_customer_id",
+		],
 		"on_submit": "otobitz_integration.purchase_order.on_payment_entry",
 		"on_cancel": "otobitz_integration.purchase_order.on_payment_entry"
 	},

@@ -71,3 +71,13 @@ def set_branch_cash_account(doc, method=None):
 	if acc:
 		doc.set(side, acc)
 		doc.custom_otobitz_branch = branch
+
+
+def fill_customer_id(doc, method=None):
+	"""ID Customer (custom_otobitz_customer_id) of a payment from a Customer, copied from it.
+
+	It used to be fetch_from "party.custom_otobitz_customer_id", but party is a Dynamic Link: on a payment to a
+	Supplier Frappe fetched that column from tabSupplier, which has none, and the Payment Entry failed to save
+	("Unknown column 'custom_otobitz_customer_id'"). Filled only when empty, as fetch_if_empty did."""
+	if doc.party_type == "Customer" and doc.party and not doc.get("custom_otobitz_customer_id"):
+		doc.custom_otobitz_customer_id = frappe.db.get_value("Customer", doc.party, "custom_otobitz_customer_id")

@@ -17187,7 +17187,7 @@
   "docstatus": 0,
   "doctype": "Custom Field",
   "dt": "Payment Entry",
-  "fetch_from": "party.custom_otobitz_customer_id",
+  "fetch_from": null,
   "fetch_if_empty": 1,
   "fieldname": "custom_otobitz_customer_id",
   "fieldtype": "Data",
