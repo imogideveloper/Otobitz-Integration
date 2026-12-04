@@ -77,6 +77,8 @@ app_include_js = [
 # doctype_js = {"doctype" : "public/js/doctype.js"}
 doctype_js = {
 	"Payroll Entry": "public/js/payroll_entry_branch_cost_center.js",
+	# Sub-Contract (OPL) selalu tampil tapi tidak bisa diklik, seperti Odoo; Technician hanya dari cabang SO
+	"Sales Order": ["public/js/sales_order_subcontract.js", "public/js/sales_order_technician.js"],
 	# User form: every button in one "Actions" dropdown (as the auto_trust site)
 	"User": "public/js/user_form_actions.js",
 	# Asset form: its connections in one "Transaksi" menu on the tab bar (as the auto_trust site)
@@ -197,7 +199,7 @@ doc_events = {
 	"Sales Order": {
 		"before_insert": "otobitz_integration.sales_order.set_next_service_date",
 		"before_validate": "otobitz_integration.sales_order.set_default_payment_terms",
-		"validate": "otobitz_integration.uom_rounding.round_stock_qty",
+		"validate": ["otobitz_integration.uom_rounding.round_stock_qty", "otobitz_integration.sales_order.set_subcontract_flag"],
 	},
 	"Sales Invoice": {
 		"autoname": "otobitz_integration.sales_invoice.set_branch_naming_series",

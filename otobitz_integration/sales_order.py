@@ -18,3 +18,12 @@ def set_default_payment_terms(doc, method=None):
 	if doc.docstatus == 0 and not doc.get("payment_terms_template") and not doc.get("payment_schedule"):
 		if frappe.db.exists("Payment Terms Template", "Immediate Payment"):
 			doc.payment_terms_template = "Immediate Payment"
+
+
+def set_subcontract_flag(doc, method=None):
+	"""Sub-Contract seperti Odoo (user 2026-12-05): Odoo menandai SO yang berisi pekerjaan luar (OPL, jasa yang dikerjakan
+	vendor) - 197 dari 200 SO bertanda Sub-Contract berisi item JASA OPL. Di sini diturunkan dari isi item: tercentang bila
+	ada item ber-Item "Jasa OPL" (custom_is_opl, diisi sync_pekerjaanluar). Bukan Sub-Contract bawaan ERPNext
+	(is_subcontracted = maklon dengan BOM), yang disembunyikan."""
+	codes = list({r.item_code for r in doc.get("items") or [] if r.item_code})
+	doc.custom_is_subcontract = 1 if codes and frappe.db.exists("Item", {"name": ["in", codes], "custom_is_opl": 1}) else 0

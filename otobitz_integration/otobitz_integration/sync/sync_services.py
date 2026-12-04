@@ -85,6 +85,8 @@ def sync_pekerjaanluar() -> dict:
 			"custom_otobitz_service_code": item_code,
 			"custom_otobitz_last_price": flt(row.get("hargajual")),
 			"custom_otobitz_last_cogs": flt(row.get("hargabeli")),
+			# Jasa OPL (pekerjaan luar): Sales Order berisi item ini bertanda Sub-Contract, seperti Odoo (sales_order.py)
+			"custom_is_opl": 1,
 		}
 
 		_, was_created, was_updated, was_failed = upsert_safe(
